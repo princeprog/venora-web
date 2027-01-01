@@ -8,3 +8,8 @@ export function manilaDay(daysFromNow = 0) {
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(when)
   return { weekday, date }
 }
+
+/** The hour of the day at the venue (Asia/Manila), 0 to 23. */
+export function manilaHour() {
+  return Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Manila" }).format(Date.now()))
+}

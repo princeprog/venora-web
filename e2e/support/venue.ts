@@ -4,8 +4,18 @@ import { apiPost, apiSend } from "./api"
 import { manilaDay } from "./dates"
 import { ownerWithBusiness } from "./people"
 
-/** A published venue with "Court A": open 06:00 to midnight, ₱450 an hour, 1 to 4 hours, 50% deposit. */
-export async function publishedVenue(browser: Browser) {
+type VenueOptions = {
+  /** Keep the owner signed in and return their page (otherwise it is closed). */
+  keepOwner?: boolean
+  /** Opening time every day; the venue closes at midnight. */
+  opens?: string
+}
+
+/**
+ * A published venue with "Court A": open 06:00 (or `opens`) to midnight, ₱450 an hour, 1 to 4 hours, 50% deposit,
+ * no buffer, and a 30-minute start interval.
+ */
+export async function publishedVenue(browser: Browser, { keepOwner = false, opens = "06:00" }: VenueOptions = {}) {
   const name = `Phone Courts ${Date.now()}`
   const { owner, businessId, slug } = await ownerWithBusiness(browser, name)
   const base = `/businesses/${businessId}`
@@ -23,7 +33,7 @@ export async function publishedVenue(browser: Browser) {
   })
   await apiSend(owner, "PUT", `${base}/branches/${branch.id}/hours`, {
     effectiveFrom: today,
-    periods: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, opens: "06:00", closes: "24:00" })),
+    periods: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, opens, closes: "24:00" })),
   })
   const space = await apiPost<{ id: string }>(owner, `${base}/spaces`, {
     branchId: branch.id,
@@ -49,6 +59,6 @@ export async function publishedVenue(browser: Browser) {
   const check = await apiPost<{ passed: boolean }>(owner, `${base}/setup/test-booking`, { spaceId: space.id })
   expect(check.passed).toBeTruthy()
   await apiPost(owner, `${base}/publish`, { published: true })
-  await owner.context().close()
-  return { name, slug, businessId, branchId: branch.id, spaceId: space.id }
+  if (!keepOwner) await owner.context().close()
+  return { name, slug, businessId, branchId: branch.id, spaceId: space.id, owner: keepOwner ? owner : null }
 }

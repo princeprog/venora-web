@@ -20,13 +20,15 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useCloseSupportCase } from "@/hooks/mutation/admin/use-close-support-case"
 import { useOpenSupportCase } from "@/hooks/mutation/admin/use-open-support-case"
+import { useSuspension } from "@/hooks/mutation/billing/use-billing-mutations"
 import { useInviteOwner } from "@/hooks/mutation/invitation/use-invite-owner"
 import { useAdminBusiness } from "@/hooks/queries/admin/use-admin-business"
+import { useAdminSubscriptionHistory } from "@/hooks/queries/billing/use-billing"
 import { useOwnerInvitations } from "@/hooks/queries/admin/use-owner-invitations"
 import { useSupportCases } from "@/hooks/queries/admin/use-support-cases"
 import { focusFirstInvalid, formErrors } from "@/lib/form-errors"
 import { BILLING_TIME_ZONE, formatDate, formatDateTime } from "@/lib/format"
-import { BUSINESS_STATE, labelFor } from "@/lib/labels"
+import { BUSINESS_STATE, SUBSCRIPTION_STATE, labelFor } from "@/lib/labels"
 import type { Business } from "@/services/business/business.service"
 import type { IssuedInvitation } from "@/services/invitation/invitation.service"
 import type { SupportCase } from "@/services/support/support.service"
@@ -44,6 +46,7 @@ export function BusinessDetailView({ businessId }: { businessId: string }) {
           <>
             <BusinessSummary business={b} />
             <OwnerInvitations business={b} />
+            <SubscriptionAdmin business={b} />
             <SupportAccess business={b} />
           </>
         )}
@@ -357,5 +360,82 @@ function SupportCaseForm({ businessId, onDone }: { businessId: string; onDone: (
         </div>
       </FieldGroup>
     </form>
+  )
+}
+
+/**
+ * The subscription's state changes, newest first. Suspension is the platform team's decision with a recorded
+ * reason; it pauses new work but keeps sign-in, existing bookings, exports and renewal.
+ */
+function SubscriptionAdmin({ business }: { business: Business }) {
+  const history = useAdminSubscriptionHistory(business.id)
+  const suspension = useSuspension(business.id)
+  const [deciding, setDeciding] = useState<"suspend" | "lift" | null>(null)
+  const stateName = (state: string | null) => (state ? labelFor(SUBSCRIPTION_STATE, state).label : "New")
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Subscription</CardTitle>
+        <CardDescription>Invoices and payments are under Billing.</CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        <QueryState query={history} label="subscription history">
+          {(items) => {
+            if (items.length === 0) return <p className="text-sm text-muted-foreground">No subscription yet; it starts when the owner is approved.</p>
+            const suspended = items[0].toState === "suspended"
+            return (
+              <>
+                <ol className="grid gap-1 text-sm">
+                  {items.map((item, index) => (
+                    <li key={index} className="flex flex-wrap justify-between gap-2 border-t pt-1">
+                      <span>
+                        {item.fromState === item.toState ? stateName(item.toState) : `${stateName(item.fromState)} → ${stateName(item.toState)}`}
+                        {item.reason ? ` · ${item.reason}` : ""}
+                      </span>
+                      <time dateTime={item.effectiveAt} className="text-muted-foreground">
+                        {formatDateTime(item.effectiveAt, BILLING_TIME_ZONE)}
+                      </time>
+                    </li>
+                  ))}
+                </ol>
+                <Button
+                  type="button"
+                  variant={suspended ? "default" : "outline"}
+                  className="justify-self-start"
+                  onClick={() => setDeciding(suspended ? "lift" : "suspend")}
+                >
+                  {suspended ? "Lift suspension" : "Suspend subscription"}
+                </Button>
+              </>
+            )
+          }}
+        </QueryState>
+        <ReasonModal
+          open={deciding !== null}
+          onClose={() => setDeciding(null)}
+          title={deciding === "lift" ? "Lift suspension" : "Suspend subscription"}
+          description={
+            deciding === "lift"
+              ? "The subscription returns to the state its dates give it."
+              : "The business keeps sign-in, existing bookings, exports and renewal, but cannot add bookings, spaces or staff."
+          }
+          confirmLabel={deciding === "lift" ? "Lift suspension" : "Suspend"}
+          destructive={deciding === "suspend"}
+          pending={suspension.isPending}
+          error={suspension.error}
+          onConfirm={(reason) =>
+            suspension.mutate(
+              { suspend: deciding === "suspend", reason },
+              {
+                onSuccess: () => {
+                  toast.success(deciding === "lift" ? "Suspension lifted." : "Subscription suspended.")
+                  setDeciding(null)
+                },
+              }
+            )
+          }
+        />
+      </CardContent>
+    </Card>
   )
 }

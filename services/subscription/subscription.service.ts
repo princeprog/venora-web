@@ -1,4 +1,5 @@
 import { API_ENDPOINTS } from "@/constants/api-config"
+import type { PlanLimits } from "@/services/business/business.service"
 import { apiRequest } from "@/services/request/api-request"
 
 export type SubscriptionState = "trialing" | "active" | "past_due" | "canceled" | "expired" | "suspended"
@@ -20,6 +21,8 @@ export type Subscription = {
   graceEnd: string | null
   cancelAt: string | null
   allowsNewWork: boolean
+  /** The current plan's limits for new branches, spaces and staff; null means unlimited. */
+  limits: PlanLimits | null
 }
 
 export function getSubscription(businessId: string, signal?: AbortSignal) {

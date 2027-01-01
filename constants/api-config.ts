@@ -98,6 +98,55 @@ export const API_ENDPOINTS = {
     recover: "/booking-links/recover",
     recovered: (checkId: string) => `/booking-links/recover/${id(checkId)}`,
   },
+  // Day-to-day work at a business: calendar, front desk, bookings, payments, shifts and reports.
+  operations: {
+    calendar: (businessId: string) => `/businesses/${id(businessId)}/calendar`,
+    calendarStream: (businessId: string) => `/businesses/${id(businessId)}/calendar/stream`,
+    frontDesk: (businessId: string) => `/businesses/${id(businessId)}/front-desk`,
+    staffBookings: (businessId: string) => `/businesses/${id(businessId)}/bookings`,
+    reservations: (businessId: string) => `/businesses/${id(businessId)}/reservations`,
+    reservation: (businessId: string, reservationId: string) =>
+      `/businesses/${id(businessId)}/reservations/${id(reservationId)}`,
+    paymentAttempts: (businessId: string) => `/businesses/${id(businessId)}/payment-attempts`,
+    refunds: (businessId: string) => `/businesses/${id(businessId)}/refunds`,
+    shifts: (businessId: string) => `/businesses/${id(businessId)}/shifts`,
+    currentShift: (businessId: string) => `/businesses/${id(businessId)}/shifts/current`,
+    report: (businessId: string, report: string) => `/businesses/${id(businessId)}/reports/${id(report)}`,
+    reportExport: (businessId: string, report: string) => `/businesses/${id(businessId)}/reports/${id(report)}/export`,
+  },
+  // Booking actions use the guide's /bookings/{id} routes; the API finds the business from the booking.
+  bookings: {
+    payments: (reservationId: string) => `/bookings/${id(reservationId)}/payments`,
+    proofs: (reservationId: string) => `/bookings/${id(reservationId)}/proofs`,
+    money: (reservationId: string) => `/bookings/${id(reservationId)}/money`,
+    action: (
+      reservationId: string,
+      action: "check-in" | "complete" | "no-show" | "cancel" | "move" | "extend" | "confirm-exception"
+    ) => `/bookings/${id(reservationId)}/${action}`,
+    note: (reservationId: string) => `/bookings/${id(reservationId)}/note`,
+    history: (reservationId: string) => `/bookings/${id(reservationId)}/history`,
+    adjustments: (reservationId: string) => `/bookings/${id(reservationId)}/adjustments`,
+    refunds: (reservationId: string) => `/bookings/${id(reservationId)}/refunds`,
+  },
+  payments: {
+    review: (attemptId: string) => `/payment-attempts/${id(attemptId)}/review`,
+    proof: (proofId: string) => `/payment-proofs/${id(proofId)}`,
+    receipt: (paymentId: string) => `/payments/${id(paymentId)}/receipt`,
+    refundAction: (refundId: string, action: "approve" | "reject" | "complete" | "fail") =>
+      `/refunds/${id(refundId)}/${action}`,
+    closeShift: (shiftId: string) => `/shifts/${id(shiftId)}/close`,
+    reviewShift: (shiftId: string) => `/shifts/${id(shiftId)}/review`,
+  },
+  // What the business pays Venora. Separate from guests' rental payments.
+  billing: {
+    invoices: (businessId: string) => `/businesses/${id(businessId)}/invoices`,
+    invoicePayments: (invoiceId: string) => `/invoices/${id(invoiceId)}/payments`,
+    proof: (proofId: string) => `/billing-proofs/${id(proofId)}`,
+    cancel: (businessId: string) => `/businesses/${id(businessId)}/subscription/cancel`,
+    resume: (businessId: string) => `/businesses/${id(businessId)}/subscription/resume`,
+    plan: (businessId: string) => `/businesses/${id(businessId)}/subscription/plan`,
+    history: (businessId: string) => `/businesses/${id(businessId)}/subscription/history`,
+  },
   admin: {
     users: "/admin/users",
     passwordResets: (userId: string) => `/admin/users/${id(userId)}/password-resets`,
@@ -112,5 +161,11 @@ export const API_ENDPOINTS = {
     supportCases: "/admin/support-cases",
     openSupportCase: (businessId: string) => `/admin/businesses/${id(businessId)}/support-cases`,
     closeSupportCase: (caseId: string) => `/admin/support-cases/${id(caseId)}/close`,
+    invoices: "/admin/invoices",
+    subscriptionPayments: "/admin/subscription-payments",
+    reviewSubscriptionPayment: (paymentId: string) => `/admin/subscription-payments/${id(paymentId)}/review`,
+    suspend: (businessId: string) => `/admin/businesses/${id(businessId)}/subscription/suspend`,
+    unsuspend: (businessId: string) => `/admin/businesses/${id(businessId)}/subscription/unsuspend`,
+    subscriptionHistory: (businessId: string) => `/admin/businesses/${id(businessId)}/subscription/history`,
   },
 } as const

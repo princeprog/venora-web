@@ -105,3 +105,35 @@ export const PAYMENT_METHOD: Record<string, string> = {
   maya: "Maya",
   bank_transfer: "Bank transfer",
 }
+
+/** A refund the venue owes a guest; money counts as returned only once it is completed. */
+export const REFUND_STATE: Record<string, Label> = {
+  pending: { label: "Waiting for approval", tone: "warning" },
+  approved: { label: "Approved, not yet paid", tone: "info" },
+  completed: { label: "Returned", tone: "success" },
+  failed: { label: "Failed", tone: "danger" },
+  rejected: { label: "Rejected", tone: "neutral" },
+}
+
+/** Venora subscription state, by the dates right now. */
+export const SUBSCRIPTION_STATE: Record<string, Label> = {
+  trialing: { label: "Free trial", tone: "info" },
+  active: { label: "Active", tone: "success" },
+  past_due: { label: "Payment overdue", tone: "warning" },
+  canceled: { label: "Canceled", tone: "neutral" },
+  expired: { label: "Expired", tone: "danger" },
+  suspended: { label: "Suspended", tone: "danger" },
+}
+
+export const INVOICE_STATE: Record<string, Label> = {
+  open: { label: "Open", tone: "warning" },
+  paid: { label: "Paid", tone: "success" },
+  void: { label: "Void", tone: "neutral" },
+}
+
+/** A payment reported to Venora; only a verified one pays the invoice. */
+export const BILLING_PAYMENT_STATE: Record<string, Label> = {
+  submitted: { label: "Being checked", tone: "info" },
+  approved: { label: "Verified", tone: "success" },
+  rejected: { label: "Not verified", tone: "danger" },
+}

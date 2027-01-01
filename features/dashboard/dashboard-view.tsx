@@ -5,6 +5,7 @@ import { useWorkspace } from "@/features/workspace/workspace-context"
 import { AdminOverview } from "./admin-overview"
 import { SetupCard } from "./setup-card"
 import { SubscriptionSummary } from "./subscription-summary"
+import { TodayCard } from "./today-card"
 
 export function DashboardView() {
   const { user, business } = useWorkspace()
@@ -34,6 +35,7 @@ export function DashboardView() {
           {business.allBranches ? "" : ` at ${business.branches.map((b) => b.name).join(", ")}`}.
         </p>
       </div>
+      {business.permissions.includes("calendar.view") && <TodayCard key={business.businessId} business={business} />}
       {business.permissions.includes("venue.manage") && <SetupCard businessId={business.businessId} />}
       {business.permissions.includes("billing.manage") && <SubscriptionSummary businessId={business.businessId} />}
     </div>

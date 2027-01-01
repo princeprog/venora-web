@@ -1,20 +1,14 @@
 "use client"
 
-import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
+
+import { StatusBadge } from "@/components/shared/status-badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSubscription } from "@/hooks/queries/subscription/use-subscription"
 import { BILLING_TIME_ZONE, formatDate, formatPeso } from "@/lib/format"
+import { SUBSCRIPTION_STATE, labelFor } from "@/lib/labels"
 import type { Subscription } from "@/services/subscription/subscription.service"
-
-const STATE_TEXT: Record<Subscription["effectiveState"], string> = {
-  trialing: "Free trial",
-  active: "Active",
-  past_due: "Payment overdue",
-  canceled: "Canceled",
-  expired: "Expired",
-  suspended: "Suspended",
-}
 
 function nextDate(s: Subscription): string | null {
   const day = (instant: string | null) => (instant ? formatDate(instant, BILLING_TIME_ZONE) : null)
@@ -37,17 +31,22 @@ export function SubscriptionSummary({ businessId }: { businessId: string }) {
   if (subscription.isPending) return <Skeleton className="h-28" />
   if (subscription.isError) return null
   const s = subscription.data
-  const warning = !s.allowsNewWork || s.effectiveState === "past_due"
+  const state = labelFor(SUBSCRIPTION_STATE, s.effectiveState)
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           {s.planName} plan
-          <Badge variant={warning ? "destructive" : "secondary"}>{STATE_TEXT[s.effectiveState]}</Badge>
+          <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
         </CardTitle>
         <CardDescription>{formatPeso(s.planPrice)} a month</CardDescription>
       </CardHeader>
-      <CardContent className="text-sm">{nextDate(s)}</CardContent>
+      <CardContent className="flex-row flex-wrap items-center justify-between gap-2 text-sm">
+        <span>{nextDate(s)}</span>
+        <Link href="/subscription" className="text-primary underline-offset-4 hover:underline">
+          Invoices and plan
+        </Link>
+      </CardContent>
     </Card>
   )
 }
