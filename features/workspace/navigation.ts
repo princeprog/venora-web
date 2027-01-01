@@ -8,12 +8,15 @@ import {
   ConciergeBellIcon,
   CreditCardIcon,
   ConstructionIcon,
+  HistoryIcon,
+  HourglassIcon,
   HouseIcon,
   KeyRoundIcon,
   LandPlotIcon,
   MailPlusIcon,
   MapPinIcon,
   ReceiptIcon,
+  Undo2Icon,
   SettingsIcon,
   ShieldCheckIcon,
   SparklesIcon,
@@ -42,6 +45,7 @@ export const NAVIGATION: NavGroup[] = [
       { href: "/calendar", label: "Calendar", icon: CalendarDaysIcon, permission: "calendar.view" },
       { href: "/check-ins", label: "Front desk", icon: ConciergeBellIcon, permission: "calendar.view" },
       { href: "/reservations", label: "Reservations", icon: ClipboardListIcon, permission: "calendar.view" },
+      { href: "/waiting-list", label: "Waiting list", icon: HourglassIcon, permission: "calendar.view" },
       { href: "/onboarding", label: "Setup", icon: ClipboardCheckIcon, permission: "venue.manage" },
     ],
   },
@@ -59,6 +63,7 @@ export const NAVIGATION: NavGroup[] = [
     businessOnly: true,
     items: [
       { href: "/payments", label: "Payments", icon: BanknoteIcon, permission: "payments.verify" },
+      { href: "/refunds", label: "Refunds", icon: Undo2Icon, permission: "bookings.manage" },
       { href: "/pricing", label: "Pricing", icon: TagIcon, permission: "venue.manage" },
       { href: "/services", label: "Services", icon: SparklesIcon, permission: "venue.manage" },
     ],
@@ -66,7 +71,10 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Reporting",
     businessOnly: true,
-    items: [{ href: "/reports", label: "Reports", icon: ChartColumnIcon, permission: "reports.view" }],
+    items: [
+      { href: "/reports", label: "Reports", icon: ChartColumnIcon, permission: "reports.view" },
+      { href: "/activity-history", label: "Activity history", icon: HistoryIcon, permission: "reports.view" },
+    ],
   },
   {
     label: "Administration",

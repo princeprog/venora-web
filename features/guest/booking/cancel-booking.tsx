@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 
 import { FormAlert } from "@/components/shared/form-alert"
-import { TextAreaField } from "@/components/shared/form-fields"
+import { CheckboxField, TextAreaField } from "@/components/shared/form-fields"
 import { Modal } from "@/components/shared/modal"
 import { Button } from "@/components/ui/button"
 import { CodeEntry } from "@/features/guest/components/code-entry"
@@ -53,6 +53,11 @@ export function CancelBooking({
           <dt className="text-muted-foreground">Refund due to you</dt>
           <dd className="tabular-nums">{formatPeso(result.refundDue)}</dd>
         </dl>
+        {result.alsoCanceled.length > 0 && (
+          <p>
+            Also canceled: <span className="font-mono">{result.alsoCanceled.join(", ")}</span>
+          </p>
+        )}
         {result.refundDue > 0 && <p className="text-muted-foreground">The venue sends the refund and records it.</p>}
       </section>
     )
@@ -72,6 +77,7 @@ export function CancelBooking({
       <Modal open={open} onClose={() => setOpen(false)} title="Cancel booking" description={`Booking ${booking.reference}`}>
         <CancelSteps
           token={token}
+          laterDates={booking.repeat ? booking.laterInSeries : 0}
           onClose={() => setOpen(false)}
           onCanceled={(canceled) => {
             setOpen(false)
@@ -98,10 +104,12 @@ function cancelNote(booking: GuestBooking, insideCutoff: boolean): string {
 
 function CancelSteps({
   token,
+  laterDates,
   onClose,
   onCanceled,
 }: {
   token: string
+  laterDates: number
   onClose: () => void
   onCanceled: (result: CancelResult) => void
 }) {
@@ -109,6 +117,7 @@ function CancelSteps({
   const verify = useVerifyContactCheck()
   const cancel = useCancelBooking(token)
   const [reason, setReason] = useState("")
+  const [andLaterDates, setAndLaterDates] = useState(false)
   const [check, setCheck] = useState<CheckStarted | null>(null)
   const errors = formErrors(sendCode.error)
 
@@ -128,7 +137,7 @@ function CancelSteps({
           onSubmit={(code) =>
             verify.mutate(
               { checkId: check.id, code },
-              { onSuccess: () => cancel.mutate({ contactCheckId: check.id, reason }, { onSuccess: onCanceled }) }
+              { onSuccess: () => cancel.mutate({ contactCheckId: check.id, reason, andLaterDates }, { onSuccess: onCanceled }) }
             )
           }
           onResend={() => sendCode.mutate(undefined, { onSuccess: setCheck })}
@@ -150,6 +159,14 @@ function CancelSteps({
         hint="Helps the venue. We send a code to your email or phone to confirm it is you."
         data-autofocus
       />
+      {laterDates > 0 && (
+        <CheckboxField
+          name="andLaterDates"
+          label={`Also cancel the ${laterDates} later ${laterDates === 1 ? "date" : "dates"} of this repeat booking`}
+          checked={andLaterDates}
+          onChange={(event) => setAndLaterDates(event.currentTarget.checked)}
+        />
+      )}
       <FormAlert message={errors.message} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="destructive" disabled={sendCode.isPending}>

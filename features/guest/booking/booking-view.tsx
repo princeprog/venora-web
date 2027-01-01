@@ -8,12 +8,14 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { buttonVariants } from "@/components/ui/button"
 import { BookingLinkState } from "@/features/guest/components/booking-link-state"
 import { BookingSummary } from "@/features/guest/components/booking-summary"
+import { CheckInQr } from "@/features/guest/components/check-in-qr"
 import { useGuestBooking, useGuestMoney } from "@/hooks/queries/guest/use-guest-booking"
 import { secondsUntil } from "@/lib/dates"
 import { formatDateTime, formatPeso, formatTime } from "@/lib/format"
 import { PAYMENT_METHOD } from "@/lib/labels"
 import type { CancelResult, GuestBooking, GuestMoney } from "@/services/guest/booking.service"
 import { CancelBooking } from "./cancel-booking"
+import { ChangeBooking } from "./change-booking"
 
 const CANCELABLE = new Set(["held", "under_review", "confirmed"])
 
@@ -32,6 +34,7 @@ export function BookingView({ token }: { token: string }) {
 function Booking({ token, booking }: { token: string; booking: GuestBooking }) {
   const secondsToStart = secondsUntil(booking.startsAt)
   const canCancel = CANCELABLE.has(booking.state) && secondsToStart > 0
+  const canChange = booking.state === "confirmed" && secondsToStart > 0
   const [canceled, setCanceled] = useState<CancelResult | null>(null)
   return (
     <div className="grid gap-6">
@@ -78,6 +81,18 @@ function Booking({ token, booking }: { token: string; booking: GuestBooking }) {
         </p>
       )}
 
+      {booking.checkInCode && (booking.state === "confirmed" || booking.state === "checked_in") && (
+        <section aria-labelledby="check-in-title" className="grid gap-3 rounded-xl border bg-background p-4">
+          <h2 id="check-in-title" className="text-lg font-semibold">
+            {booking.state === "checked_in" ? "You are checked in" : "Check in at the desk"}
+          </h2>
+          {booking.state === "confirmed" && (
+            <p className="text-sm text-muted-foreground">Show this code at the front desk when you arrive, or tell them your booking number.</p>
+          )}
+          <CheckInQr code={booking.checkInCode} reference={booking.reference} />
+        </section>
+      )}
+
       <Money token={token} booking={booking} />
 
       {booking.items.length > 0 && (
@@ -101,6 +116,8 @@ function Booking({ token, booking }: { token: string; booking: GuestBooking }) {
           </table>
         </section>
       )}
+
+      {canChange && !canceled && <ChangeBooking token={token} booking={booking} />}
 
       {(canCancel || canceled) && (
         <CancelBooking

@@ -5,4 +5,6 @@ export const guestKeys = {
     [...guestKeys.all, "availability", spaceId, date, durationMin] as const,
   booking: (token: string) => [...guestKeys.all, "booking", token] as const,
   money: (token: string) => [...guestKeys.all, "booking", token, "money"] as const,
+  waitlistEntry: (token: string) => [...guestKeys.all, "waitlist-entry", token] as const,
+  offer: (token: string) => [...guestKeys.all, "offer", token] as const,
 }

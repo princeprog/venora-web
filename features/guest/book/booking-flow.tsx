@@ -12,7 +12,7 @@ import { formatDuration, formatPeso } from "@/lib/format"
 import type { VenuePage } from "@/services/guest/public-venue.service"
 import type { Alternative, CheckVerified, Quote } from "@/services/guest/booking.service"
 import { isApiError } from "@/services/request/api-request"
-import { STEPS, alternativesOf, defaultDuration, durationOptions, type BookableSpace, type Step } from "./booking-types"
+import { STEPS, alternativesOf, bookableSpaces, defaultDuration, durationOptions, type BookableSpace, type Step } from "./booking-types"
 import { ContactStep, type ContactDetails } from "./contact-step"
 import { ReviewStep } from "./review-step"
 import { formatErrors } from "./step-errors"
@@ -28,13 +28,7 @@ const FORM_IDS: Record<Step, string> = { time: "booking-time", contact: "booking
  * API checks availability and price again at every step, and the hold is the final check.
  */
 export function BookingFlow({ venue, initialSpaceId }: { venue: VenuePage; initialSpaceId?: string }) {
-  const spaces = useMemo<BookableSpace[]>(
-    () =>
-      venue.branches.flatMap((branch) =>
-        branch.spaces.flatMap((space) => (space.policy ? [{ ...space, policy: space.policy, branch }] : []))
-      ),
-    [venue]
-  )
+  const spaces = useMemo<BookableSpace[]>(() => bookableSpaces(venue), [venue])
   const first = spaces.find((s) => s.id === initialSpaceId) ?? spaces[0]
   if (!first) {
     return (
@@ -257,6 +251,12 @@ function Flow({ slug, spaces, first }: { slug: string; spaces: BookableSpace[]; 
             onExtra={chooseExtra}
             onAlternative={chooseAlternative}
             onSubmit={continueFromTime}
+            waitlistHref={`/b/${encodeURIComponent(slug)}/waitlist?${new URLSearchParams({
+              space: selection.spaceId,
+              date: selection.date,
+              duration: String(selection.durationMin),
+            })}`}
+            repeatHref={`/b/${encodeURIComponent(slug)}/repeat?space=${encodeURIComponent(selection.spaceId)}`}
           />
         )}
         {step === "contact" && (

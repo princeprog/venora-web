@@ -19,6 +19,8 @@ import type { Membership } from "@/services/account/account.service"
 import type { DeskItem } from "@/services/operations/calendar.service"
 import { ReservationStatus } from "../components/reservation-status"
 import { BranchPicker, WithWorkBranch, type WorkBranch } from "@/components/shared/work-branch"
+import { ChangeRequests } from "./change-requests"
+import { ScanDialog } from "./scan-dialog"
 
 export function FrontDeskScreen() {
   return (
@@ -43,6 +45,7 @@ function FrontDeskView({ business, work }: { business: Membership; work: WorkBra
   const complete = useCompleteBooking(business.businessId)
   const noShow = useNoShow(business.businessId)
   const [pending, setPending] = useState<Pending>(null)
+  const [scanning, setScanning] = useState(false)
   const manage = can("bookings.manage")
   const tz = work.branch.timeZone
 
@@ -74,7 +77,16 @@ function FrontDeskView({ business, work }: { business: Membership; work: WorkBra
       <PageHeader
         title="Front desk"
         description={`Today at ${work.branch.name}, in ${tz.replace("_", " ")} time. Check guests in from an hour before their start; the lists update by themselves.`}
-        actions={<BranchPicker work={work} />}
+        actions={
+          <>
+            <BranchPicker work={work} />
+            {manage && (
+              <Button type="button" onClick={() => setScanning(true)}>
+                Scan QR code
+              </Button>
+            )}
+          </>
+        }
       />
       <QueryState query={desk} label="today's front desk">
         {(today) => (
@@ -131,10 +143,12 @@ function FrontDeskView({ business, work }: { business: Membership; work: WorkBra
                 )
               }
             </DeskList>
+            <ChangeRequests businessId={business.businessId} branchId={work.branch.id} manage={manage} />
           </div>
         )}
       </QueryState>
 
+      {scanning && <ScanDialog businessId={business.businessId} timeZone={tz} onClose={() => setScanning(false)} />}
       <ReasonModal
         open={pending?.kind === "complete"}
         onClose={() => setPending(null)}

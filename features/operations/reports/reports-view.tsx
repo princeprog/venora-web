@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils"
 import type { Membership } from "@/services/account/account.service"
 import { reportExportUrl, type ReportName } from "@/services/operations/report.service"
 import { WithWorkBranch, type WorkBranch } from "@/components/shared/work-branch"
+import { CancellationsTables, RefundsReportTables, SourcesTables } from "./detailed-report-tables"
 import { CollectionsTables, OutstandingTables, RentalsTable, ShiftsReport, UtilizationTable } from "./report-tables"
 
 type ReportId = ReportName | "shifts"
@@ -24,6 +25,10 @@ const REPORTS: { id: ReportId; label: string; description: string; dated: boolea
   { id: "outstanding", label: "Balances owed", description: "What guests still owe and the refunds the venue owes, as of now.", dated: false, maxDays: 0 },
   { id: "utilization", label: "Court use", description: "Hours open against hours booked and hours played.", dated: true, maxDays: 92 },
   { id: "shifts", label: "Shifts", description: "Each register shift's expected and counted money, at one branch.", dated: true, maxDays: 62 },
+  // Detailed reports (Professional and Business plans).
+  { id: "cancellations", label: "Cancellations", description: "Canceled and no-show bookings by the day they were to be played, and how much of their time was booked again.", dated: true, maxDays: 366 },
+  { id: "sources", label: "Channels", description: "Bookings by how they were made: online, at the desk, from the waiting list or as a repeat booking.", dated: true, maxDays: 366 },
+  { id: "refunds", label: "Refunds", description: "Refunds by the day requested, from approval to payout.", dated: true, maxDays: 366 },
 ]
 
 export type ReportQuery = { report?: string; from?: string; to?: string; branch?: string }
@@ -150,6 +155,9 @@ function ReportsView({ business, work, query }: { business: Membership; work: Wo
         {report.id === "rentals" && <RentalsTable businessId={business.businessId} params={params} />}
         {report.id === "outstanding" && <OutstandingTables businessId={business.businessId} params={params} />}
         {report.id === "utilization" && <UtilizationTable businessId={business.businessId} params={params} />}
+        {report.id === "cancellations" && <CancellationsTables businessId={business.businessId} params={params} />}
+        {report.id === "sources" && <SourcesTables businessId={business.businessId} params={params} />}
+        {report.id === "refunds" && <RefundsReportTables businessId={business.businessId} params={params} />}
         {report.id === "shifts" && branch && (
           <ShiftsReport businessId={business.businessId} branchId={branch.id} timeZone={branch.timeZone} from={from} to={to} />
         )}

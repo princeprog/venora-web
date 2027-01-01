@@ -125,6 +125,32 @@ export type GuestBooking = {
   cancelMin: number
   terms: { text?: string }
   nextAction: "pay_deposit" | "wait_for_review" | "none"
+  /** Shown as a QR code once the booking is confirmed; the desk scans it to check the guest in. */
+  checkInCode: string | null
+  /** The guest's request to move, waiting for staff. */
+  pendingChange: PendingChange | null
+  /** Part of a weekly repeat booking, with later dates not yet played. */
+  repeat: boolean
+  laterInSeries: number
+}
+
+export type PendingChange = { spaceName: string; date: string; start: string; end: string; difference: number; requestedAt: string }
+
+export type ChangeInput = { date: string; start: string; spaceId?: string; durationMin?: number }
+
+/** Rentals in centavos: now, at the new time, and what the guest pays more (or gets back when negative). */
+export type ChangePreview = {
+  spaceId: string
+  spaceName: string
+  date: string
+  start: string
+  end: string
+  startsAt: string
+  endsAt: string
+  currentRental: number
+  newRental: number
+  difference: number
+  withinPolicy: boolean
 }
 
 export type PaymentMethod = "gcash" | "maya" | "bank_transfer"
@@ -142,7 +168,7 @@ export type GuestMoney = {
   proofs: { method: string; amount: number; state: "submitted" | "approved" | "rejected"; late: boolean; submittedAt: string; reason: string | null }[]
 }
 
-export type CancelResult = { reference: string; state: ReservationState; fee: number; refundDue: number }
+export type CancelResult = { reference: string; state: ReservationState; fee: number; refundDue: number; alsoCanceled: string[] }
 export type RecoveredLink = { reference: string; linkToken: string }
 
 export function getAvailability(spaceId: string, date: string, durationMin: number, signal?: AbortSignal) {
@@ -202,10 +228,28 @@ export function requestCancelCode(token: string) {
   return apiRequest<CheckStarted>(API_ENDPOINTS.guest.cancelCode(token), { method: "POST" })
 }
 
-export function cancelBooking(token: string, contactCheckId: string, reason: string) {
+/** With `andLaterDates`, a repeat booking's later dates are canceled too. */
+export function cancelBooking(token: string, contactCheckId: string, reason: string, andLaterDates = false) {
   return apiRequest<CancelResult>(API_ENDPOINTS.guest.cancel(token), {
     method: "POST",
-    body: { contactCheckId, reason: reason || null },
+    body: { contactCheckId, reason: reason || null, andLaterDates },
+  })
+}
+
+/** Sends a code to the contact saved on the booking, for one change request. */
+export function requestChangeCode(token: string) {
+  return apiRequest<CheckStarted>(API_ENDPOINTS.guest.changeCode(token), { method: "POST" })
+}
+
+export function previewChange(token: string, input: ChangeInput) {
+  return apiRequest<ChangePreview>(API_ENDPOINTS.guest.changePreview(token), { method: "POST", body: input })
+}
+
+/** 409 consent_required (with `difference`) until the guest accepts a different price. */
+export function requestChange(token: string, input: ChangeInput & { contactCheckId: string; consent: boolean; reason?: string }) {
+  return apiRequest<{ id: string; state: string }>(API_ENDPOINTS.guest.changeRequests(token), {
+    method: "POST",
+    body: { ...input, reason: input.reason || null },
   })
 }
 

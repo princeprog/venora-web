@@ -24,6 +24,7 @@ import { EXTRA_KIND } from "@/lib/labels"
 import type { Membership } from "@/services/account/account.service"
 import type { Extra, ExtraKind } from "@/services/venue/extra.service"
 import { BranchSelect, useBranchChoice } from "../components/branch-select"
+import { StockDialog } from "./stock-dialog"
 
 const KIND_OPTIONS = (Object.keys(EXTRA_KIND) as ExtraKind[]).map((kind) => ({ value: kind, label: EXTRA_KIND[kind] }))
 
@@ -43,6 +44,7 @@ function ServicesView({ business }: { business: Membership }) {
   const extras = useExtras(businessId, branch?.id)
   const setActive = useSetExtraActive(businessId, branch?.id ?? "")
   const [editing, setEditing] = useState<Extra | "new" | null>(null)
+  const [stockOf, setStockOf] = useState<Extra | null>(null)
 
   function toggle(extra: Extra) {
     setActive.mutate(
@@ -98,7 +100,14 @@ function ServicesView({ business }: { business: Membership }) {
                   {list.map((extra) => (
                     <tr key={extra.id}>
                       <th scope="row">{extra.name}</th>
-                      <td data-label="Kind">{EXTRA_KIND[extra.kind] ?? extra.kind}</td>
+                      <td data-label="Kind">
+                        {EXTRA_KIND[extra.kind] ?? extra.kind}
+                        {extra.kind === "consumable" && (
+                          <span className="block text-sm text-muted-foreground">
+                            {extra.stockOnHand == null ? "Not counted" : `${extra.stockOnHand} on hand`}
+                          </span>
+                        )}
+                      </td>
                       <td data-label="Price">
                         {formatPeso(extra.price)} each
                       </td>
@@ -113,6 +122,11 @@ function ServicesView({ business }: { business: Membership }) {
                           <Button type="button" size="sm" variant="outline" onClick={() => setEditing(extra)}>
                             Edit<span className="sr-only"> {extra.name}</span>
                           </Button>
+                          {extra.kind === "consumable" && (
+                            <Button type="button" size="sm" variant="outline" onClick={() => setStockOf(extra)}>
+                              Stock<span className="sr-only"> of {extra.name}</span>
+                            </Button>
+                          )}
                           <Button type="button" size="sm" variant="ghost" onClick={() => toggle(extra)} disabled={setActive.isPending}>
                             {extra.active ? "Stop offering" : "Offer again"}
                             <span className="sr-only"> {extra.name}</span>
@@ -126,6 +140,15 @@ function ServicesView({ business }: { business: Membership }) {
             )
           }
         </QueryState>
+      )}
+      {stockOf && branch && (
+        <StockDialog
+          businessId={businessId}
+          branchId={branch.id}
+          timeZone={branch.timeZone}
+          extra={stockOf}
+          onClose={() => setStockOf(null)}
+        />
       )}
       <Modal open={Boolean(editing)} onClose={() => setEditing(null)} title={editing === "new" ? "Add service" : "Edit service"}>
         {editing && branch && (

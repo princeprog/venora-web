@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, type FormEvent } from "react"
+import Link from "next/link"
 
 import { SelectField, TextField } from "@/components/shared/form-fields"
 import { formatDuration, formatPeso } from "@/lib/format"
@@ -28,6 +29,8 @@ export function TimeStep({
   onExtra,
   onAlternative,
   onSubmit,
+  waitlistHref,
+  repeatHref,
 }: {
   formId: string
   spaces: BookableSpace[]
@@ -46,6 +49,9 @@ export function TimeStep({
   onExtra: (serviceId: string, quantity: number) => void
   onAlternative: (alternative: Alternative) => void
   onSubmit: () => void
+  /** Where a guest asks to wait for a taken time of this space, day and length. */
+  waitlistHref: string
+  repeatHref?: string
 }) {
   const durations = durationOptions(space.policy)
   const extrasHintId = useId()
@@ -127,6 +133,23 @@ export function TimeStep({
       />
 
       {alternatives.length > 0 && <Alternatives alternatives={alternatives} onPick={onAlternative} />}
+
+      <p className="text-sm text-muted-foreground">
+        The time you want is taken?{" "}
+        <Link href={waitlistHref} className="font-medium text-foreground underline underline-offset-4">
+          Join the waiting list
+        </Link>{" "}
+        and we let you know if it opens.
+        {repeatHref && (
+          <>
+            {" "}Playing here every week?{" "}
+            <Link href={repeatHref} className="font-medium text-foreground underline underline-offset-4">
+              Book every week
+            </Link>
+            .
+          </>
+        )}
+      </p>
 
       {space.branch.extras.length > 0 && (
         <fieldset className="grid gap-3" aria-describedby={extrasHintId}>

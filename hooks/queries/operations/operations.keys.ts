@@ -20,7 +20,15 @@ export const operationsKeys = {
   currentShift: (businessId: string, branchId: string) => [...operationsKeys.all(businessId), "shift", branchId] as const,
   shifts: (businessId: string, params: { branchId: string; from: string; to: string }) =>
     [...operationsKeys.all(businessId), "shifts", params] as const,
+  waitlist: (businessId: string, branchId: string, includeClosed: boolean) =>
+    [...operationsKeys.all(businessId), "waitlist", branchId, includeClosed] as const,
+  changeRequests: (businessId: string, branchId: string) =>
+    [...operationsKeys.all(businessId), "change-requests", branchId] as const,
+  series: (businessId: string, seriesId: string) => [...operationsKeys.all(businessId), "series", seriesId] as const,
   reports: (businessId: string) => ["business", businessId, "reports"] as const,
+  // History sits with the reports, so every desk action (which refreshes reports) refreshes it too.
+  activity: (businessId: string, filter: { subjectKind?: string; subjectId?: string }) =>
+    [...operationsKeys.reports(businessId), "activity", filter] as const,
   report: (businessId: string, name: string, params: { from?: string; to?: string; branchId?: string }) =>
     [...operationsKeys.reports(businessId), name, params] as const,
 }

@@ -110,3 +110,28 @@ export function proofUrl(proofId: string) {
 export function listRefunds(businessId: string, params: { branchId?: string; state?: string }, signal?: AbortSignal) {
   return apiRequest<Refund[]>(API_ENDPOINTS.operations.refunds(businessId), { query: params, signal })
 }
+
+/** Managers approve or reject a refund owed; the amount never exceeds the original payment. */
+export function decideRefund(refundId: string, decision: "approve" | "reject", note?: string) {
+  return apiRequest<Refund>(API_ENDPOINTS.payments.refundAction(refundId, decision), {
+    method: "POST",
+    body: { note: note || null },
+  })
+}
+
+/** Records the money as sent (cash comes out of the caller's open shift) or the payout as failed. */
+export function finishRefund(
+  input: { refundId: string; outcome: "complete"; reference?: string; requestKey: string } | { refundId: string; outcome: "fail"; note: string }
+) {
+  if (input.outcome === "complete") {
+    return apiRequest<Refund>(API_ENDPOINTS.payments.refundAction(input.refundId, "complete"), {
+      method: "POST",
+      body: { reference: input.reference || null },
+      requestKey: input.requestKey,
+    })
+  }
+  return apiRequest<Refund>(API_ENDPOINTS.payments.refundAction(input.refundId, "fail"), {
+    method: "POST",
+    body: { note: input.note },
+  })
+}

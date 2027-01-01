@@ -4,12 +4,13 @@ import { getBooking, getBookingMoney, getCheckout, type GuestBooking } from "@/s
 import { guestKeys } from "./guest.keys"
 
 /**
- * Staff change the booking on their side (verifying the deposit, checking in), and Venora ends unpaid holds, so
- * the guest's page polls while something is pending: every 15 seconds under review, every 30 while held.
+ * Staff change the booking on their side (verifying the deposit, checking in, deciding a change request), and
+ * Venora ends unpaid holds, so the guest's page polls while something is pending: every 15 seconds under review,
+ * every 30 while held or while a change request waits.
  */
 function pollWhilePending(booking: GuestBooking | undefined) {
   if (booking?.state === "under_review") return 15_000
-  if (booking?.state === "held") return 30_000
+  if (booking?.state === "held" || booking?.pendingChange) return 30_000
   return false
 }
 

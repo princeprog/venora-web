@@ -76,6 +76,7 @@ export const API_ENDPOINTS = {
     extras: (businessId: string, branchId: string) => `/businesses/${id(businessId)}/branches/${id(branchId)}/extras`,
     extra: (businessId: string, extraId: string) => `/businesses/${id(businessId)}/extras/${id(extraId)}`,
     extraStatus: (businessId: string, extraId: string) => `/businesses/${id(businessId)}/extras/${id(extraId)}/status`,
+    extraStock: (businessId: string, extraId: string) => `/businesses/${id(businessId)}/extras/${id(extraId)}/stock`,
     blocks: (businessId: string) => `/businesses/${id(businessId)}/blocks`,
     cancelBlock: (businessId: string, blockId: string) => `/businesses/${id(businessId)}/blocks/${id(blockId)}/cancel`,
   },
@@ -97,6 +98,17 @@ export const API_ENDPOINTS = {
     cancel: (token: string) => `/booking-links/${id(token)}/cancel`,
     recover: "/booking-links/recover",
     recovered: (checkId: string) => `/booking-links/recover/${id(checkId)}`,
+    changeCode: (token: string) => `/booking-links/${id(token)}/change-code`,
+    changePreview: (token: string) => `/booking-links/${id(token)}/change-preview`,
+    changeRequests: (token: string) => `/booking-links/${id(token)}/change-requests`,
+    // Release 2: the waiting list and repeat bookings. Entry and offer tokens come only in the guest's messages.
+    waitlistJoin: "/waitlist-entries",
+    waitlistEntry: (token: string) => `/waitlist-entries/${id(token)}`,
+    waitlistLeave: (token: string) => `/waitlist-entries/${id(token)}/leave`,
+    offer: (token: string) => `/waitlist-offers/${id(token)}`,
+    offerAction: (token: string, action: "accept" | "decline") => `/waitlist-offers/${id(token)}/${action}`,
+    seriesPreview: "/series/preview",
+    series: "/series",
   },
   // Day-to-day work at a business: calendar, front desk, bookings, payments, shifts and reports.
   operations: {
@@ -111,6 +123,19 @@ export const API_ENDPOINTS = {
     refunds: (businessId: string) => `/businesses/${id(businessId)}/refunds`,
     shifts: (businessId: string) => `/businesses/${id(businessId)}/shifts`,
     currentShift: (businessId: string) => `/businesses/${id(businessId)}/shifts/current`,
+    waitlist: (businessId: string) => `/businesses/${id(businessId)}/waitlist`,
+    waitlistCancel: (businessId: string, entryId: string) =>
+      `/businesses/${id(businessId)}/waitlist/${id(entryId)}/cancel`,
+    changeRequests: (businessId: string) => `/businesses/${id(businessId)}/change-requests`,
+    changeRequestAction: (businessId: string, changeId: string, action: "approve" | "decline") =>
+      `/businesses/${id(businessId)}/change-requests/${id(changeId)}/${action}`,
+    scan: (businessId: string) => `/businesses/${id(businessId)}/check-ins/scan`,
+    seriesPreview: (businessId: string) => `/businesses/${id(businessId)}/series/preview`,
+    series: (businessId: string) => `/businesses/${id(businessId)}/series`,
+    seriesDetail: (businessId: string, seriesId: string) => `/businesses/${id(businessId)}/series/${id(seriesId)}`,
+    seriesAction: (businessId: string, seriesId: string, action: "cancel" | "move") =>
+      `/businesses/${id(businessId)}/series/${id(seriesId)}/${action}`,
+    activity: (businessId: string) => `/businesses/${id(businessId)}/activity`,
     report: (businessId: string, report: string) => `/businesses/${id(businessId)}/reports/${id(report)}`,
     reportExport: (businessId: string, report: string) => `/businesses/${id(businessId)}/reports/${id(report)}/export`,
   },

@@ -59,8 +59,8 @@ export function useRequestCancelCode(token: string) {
 export function useCancelBooking(token: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ contactCheckId, reason }: { contactCheckId: string; reason: string }) =>
-      cancelBooking(token, contactCheckId, reason),
+    mutationFn: ({ contactCheckId, reason, andLaterDates }: { contactCheckId: string; reason: string; andLaterDates?: boolean }) =>
+      cancelBooking(token, contactCheckId, reason, andLaterDates),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: guestKeys.booking(token) }),
   })
 }

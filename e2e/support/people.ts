@@ -14,9 +14,9 @@ type Issued = { link: string; invitation: { id: string } }
 
 /**
  * A new business with an approved owner, made through the API (the screens for this are tested in
- * invitations.spec.ts). Returns the owner's signed-in page.
+ * invitations.spec.ts), on the Starter plan unless `planCode` says otherwise. Returns the owner's signed-in page.
  */
-export async function ownerWithBusiness(browser: Browser, name = `Test Courts ${Date.now()}`) {
+export async function ownerWithBusiness(browser: Browser, name = `Test Courts ${Date.now()}`, planCode = "starter") {
   const admin = await personPage(browser)
   await signIn(admin, PLATFORM_ADMIN.email, PLATFORM_ADMIN.password)
   const ownerEmail = uniqueEmail("owner")
@@ -26,7 +26,7 @@ export async function ownerWithBusiness(browser: Browser, name = `Test Courts ${
     type: "basketball",
     ownerName: "Maria Santos",
     ownerEmail,
-    planCode: "starter",
+    planCode,
   })
   const issued = await apiPost<Issued>(admin, `/admin/businesses/${business.id}/invites`, { inviteeName: "Maria Santos" })
 

@@ -137,3 +137,68 @@ export const BILLING_PAYMENT_STATE: Record<string, Label> = {
   approved: { label: "Verified", tone: "success" },
   rejected: { label: "Not verified", tone: "danger" },
 }
+
+/** How a booking was made. */
+export const BOOKING_SOURCE: Record<string, string> = {
+  online: "Online",
+  walk_in: "Walk-in",
+  phone: "Phone",
+  waitlist: "Waiting list",
+  series: "Repeat booking",
+  play: "Venora Play",
+}
+
+/** A request for a taken time, from joining until it is booked or closed. */
+export const WAITLIST_STATE: Record<string, Label> = {
+  waiting: { label: "Waiting", tone: "info" },
+  offered: { label: "Offer sent", tone: "warning" },
+  booked: { label: "Booked", tone: "success" },
+  lapsed: { label: "Closed, no answer", tone: "neutral" },
+  canceled: { label: "Closed", tone: "neutral" },
+}
+
+/** Who made a booking change. */
+export const CHANGE_SOURCE: Record<string, string> = {
+  guest: "Guest",
+  staff: "Staff",
+  system: "Venora",
+  admin: "Venora support",
+}
+
+/** The record an activity entry is about. */
+export const ACTIVITY_SUBJECT: Record<string, string> = {
+  reservation: "Booking",
+  refund: "Refund",
+  register_shift: "Register shift",
+  blocked_schedule: "Closure",
+  space: "Space",
+  branch: "Branch",
+  waitlist_entry: "Waiting list",
+  reservation_series: "Repeat booking",
+  additional_service: "Service",
+  business: "Business",
+  business_member: "Staff member",
+  invitation: "Invitation",
+  role: "Role",
+  subscription: "Subscription",
+  calendar_exception: "Special date",
+  resource: "Court section",
+  support_case: "Support case",
+}
+
+/** "booking.change_approved" reads "Change approved"; "booking.no_show" reads "No-show". */
+export function activityLabel(action: string): string {
+  const booking = action.startsWith("booking.") ? RESERVATION_STATUS[action.slice("booking.".length)] : undefined
+  if (booking) return booking.label
+  const last = action.slice(action.indexOf(".") + 1).replaceAll("_", " ")
+  return last.charAt(0).toUpperCase() + last.slice(1)
+}
+
+/** Why a date of a repeat booking cannot be booked (from the series preview). */
+export const SERIES_DATE_PROBLEM: Record<string, string> = {
+  not_bookable: "Not taking bookings",
+  duration: "Length not allowed that day",
+  closed: "Closed",
+  too_soon: "Too soon to book",
+  taken: "Already taken",
+}

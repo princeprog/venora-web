@@ -27,4 +27,5 @@ export const venueKeys = {
     [...venueKeys.all(businessId), "price", spaceId, startsAt, endsAt] as const,
   extrasAll: (businessId: string) => [...venueKeys.all(businessId), "extras"] as const,
   extras: (businessId: string, branchId: string) => [...venueKeys.extrasAll(businessId), branchId] as const,
+  stock: (businessId: string, extraId: string) => [...venueKeys.extrasAll(businessId), "stock", extraId] as const,
 }

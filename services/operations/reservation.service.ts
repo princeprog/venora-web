@@ -29,6 +29,8 @@ export type Reservation = {
   staffNote: string | null
   items: ReservationItem[]
   createdAt: string
+  /** Set when the booking is one date of a weekly repeat booking. */
+  seriesId: string | null
 }
 
 export type HistoryEntry = {
@@ -136,4 +138,9 @@ export function saveNote(reservationId: string, note: string) {
 
 export function getHistory(reservationId: string, signal?: AbortSignal) {
   return apiRequest<HistoryEntry[]>(API_ENDPOINTS.bookings.history(reservationId), { signal })
+}
+
+/** Checks in from the QR code on the guest's booking page (`VENORA:<reference>`); a bare reference works too. */
+export function scanCheckIn(businessId: string, code: string) {
+  return apiRequest<CheckInResult>(API_ENDPOINTS.operations.scan(businessId), { method: "POST", body: { code } })
 }

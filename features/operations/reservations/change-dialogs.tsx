@@ -19,7 +19,7 @@ import { isApiError } from "@/services/request/api-request"
 type Alternative = { spaceId: string; spaceName: string; date: string; start: string; end: string }
 
 /** The price difference the API asks the guest to accept (409 consent_required). */
-function consentDifference(error: unknown): number | null {
+export function consentDifference(error: unknown): number | null {
   if (!isApiError(error) || error.code !== "consent_required") return null
   const value = error.problem?.difference
   return typeof value === "number" ? value : null

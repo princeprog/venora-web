@@ -32,7 +32,8 @@ export function ContactStep({
   onDetails: (details: ContactDetails) => void
   verified: CheckVerified | null
   onVerified: (check: CheckVerified | null) => void
-  onContinue: () => void
+  /** Gets the verified check, so a caller can use it in the same tick it is set. */
+  onContinue: (check: CheckVerified) => void
   notice: string | null
 }) {
   const formRef = useRef<HTMLFormElement>(null)
@@ -60,7 +61,7 @@ export function ContactStep({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (verified) onContinue()
+    if (verified) onContinue(verified)
     else send()
   }
 
@@ -168,7 +169,7 @@ export function ContactStep({
               {
                 onSuccess: (result) => {
                   onVerified(result)
-                  if (formRef.current?.checkValidity()) onContinue()
+                  if (formRef.current?.checkValidity()) onContinue(result)
                   else formRef.current?.reportValidity()
                 },
               }

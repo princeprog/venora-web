@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { PlusIcon } from "lucide-react"
+import { PlusIcon, RepeatIcon } from "lucide-react"
 
 import { PageHeader } from "@/components/shared/page-header"
 import { QueryState } from "@/components/shared/query-state"
@@ -16,6 +16,7 @@ import { BranchPicker, WithWorkBranch, type WorkBranch } from "@/components/shar
 import { DayNav } from "../components/day-nav"
 import { CalendarGrid } from "./calendar-grid"
 import { NewBookingDialog } from "./new-booking-dialog"
+import { RepeatBookingDialog } from "./repeat-booking-dialog"
 
 export function CalendarScreen() {
   return (
@@ -34,7 +35,7 @@ function CalendarView({ business, work }: { business: Membership; work: WorkBran
   const timeZone = work.branch.timeZone
   const today = todayIn(timeZone)
   const [date, setDate] = useState(today)
-  const [booking, setBooking] = useState(false)
+  const [booking, setBooking] = useState<"one" | "repeat" | null>(null)
   const calendar = useCalendar(business.businessId, work.branch.id, date)
   useCalendarStream(business.businessId, work.branch.id)
   const now = temporal().Now.plainTimeISO(timeZone)
@@ -46,10 +47,16 @@ function CalendarView({ business, work }: { business: Membership; work: WorkBran
         description={`Bookings and closures at ${work.branch.name}, in ${timeZone.replace("_", " ")} time. It updates by itself.`}
         actions={
           can("bookings.manage") && (
-            <Button type="button" onClick={() => setBooking(true)}>
-              <PlusIcon aria-hidden="true" />
-              New booking
-            </Button>
+            <>
+              <Button type="button" variant="outline" onClick={() => setBooking("repeat")}>
+                <RepeatIcon aria-hidden="true" />
+                Repeat booking
+              </Button>
+              <Button type="button" onClick={() => setBooking("one")}>
+                <PlusIcon aria-hidden="true" />
+                New booking
+              </Button>
+            </>
           )
         }
       />
@@ -61,13 +68,22 @@ function CalendarView({ business, work }: { business: Membership; work: WorkBran
         {(day) => (
           <>
             <CalendarGrid day={day} nowMinutes={date === today ? now.hour * 60 + now.minute : null} />
-            {booking && (
+            {booking === "one" && (
               <NewBookingDialog
                 businessId={business.businessId}
                 spaces={day.spaces.filter((s) => s.status === "active")}
                 date={date}
                 today={today}
-                onClose={() => setBooking(false)}
+                onClose={() => setBooking(null)}
+              />
+            )}
+            {booking === "repeat" && (
+              <RepeatBookingDialog
+                businessId={business.businessId}
+                spaces={day.spaces.filter((s) => s.status === "active")}
+                date={date}
+                today={today}
+                onClose={() => setBooking(null)}
               />
             )}
           </>

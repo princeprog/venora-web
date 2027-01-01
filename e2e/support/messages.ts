@@ -22,3 +22,22 @@ export async function latestCode(admin: Page, destination: string, after?: strin
     .toBeTruthy()
   return code!
 }
+
+/** The newest link to a page of the web app (such as "/offer/") in what Venora sent to `destination`. */
+export async function latestLink(admin: Page, destination: string, path: string): Promise<string> {
+  const pattern = new RegExp(`https?://[^\\s]+${path.replace(/[/]/g, "\\/")}[A-Za-z0-9_-]+`)
+  let link: string | undefined
+  await expect
+    .poll(
+      async () => {
+        const response = await admin.request.get(`/api/v1/admin/e2e/messages?to=${encodeURIComponent(destination)}`)
+        expect(response.ok()).toBeTruthy()
+        const messages = (await response.json()) as Recorded[]
+        link = messages.map((m) => pattern.exec(m.body)?.[0]).find(Boolean)
+        return link
+      },
+      { message: `a ${path} link sent to ${destination}`, timeout: 30_000 }
+    )
+    .toBeTruthy()
+  return link!
+}

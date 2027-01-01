@@ -9,15 +9,17 @@ type VenueOptions = {
   keepOwner?: boolean
   /** Opening time every day; the venue closes at midnight. */
   opens?: string
+  /** The waiting list, repeat bookings and detailed reports need "professional" or "business". */
+  planCode?: string
 }
 
 /**
  * A published venue with "Court A": open 06:00 (or `opens`) to midnight, ₱450 an hour, 1 to 4 hours, 50% deposit,
  * no buffer, and a 30-minute start interval.
  */
-export async function publishedVenue(browser: Browser, { keepOwner = false, opens = "06:00" }: VenueOptions = {}) {
+export async function publishedVenue(browser: Browser, { keepOwner = false, opens = "06:00", planCode }: VenueOptions = {}) {
   const name = `Phone Courts ${Date.now()}`
-  const { owner, businessId, slug } = await ownerWithBusiness(browser, name)
+  const { owner, businessId, slug } = await ownerWithBusiness(browser, name, planCode)
   const base = `/businesses/${businessId}`
   const today = manilaDay().date
   await apiSend(owner, "PATCH", base, {

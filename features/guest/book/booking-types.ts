@@ -1,9 +1,16 @@
-import type { PublicBranch, PublicPolicy, PublicSpace } from "@/services/guest/public-venue.service"
+import type { PublicBranch, PublicPolicy, PublicSpace, VenuePage } from "@/services/guest/public-venue.service"
 import type { Alternative } from "@/services/guest/booking.service"
 import { isApiError } from "@/services/request/api-request"
 
 /** A space guests can book online: published, with booking rules, and with its branch for time zone and extras. */
 export type BookableSpace = PublicSpace & { policy: PublicPolicy; branch: PublicBranch }
+
+/** Every space of the venue that takes online bookings, with its branch. */
+export function bookableSpaces(venue: VenuePage): BookableSpace[] {
+  return venue.branches.flatMap((branch) =>
+    branch.spaces.flatMap((space) => (space.policy ? [{ ...space, policy: space.policy, branch }] : []))
+  )
+}
 
 export type Step = "time" | "contact" | "review"
 

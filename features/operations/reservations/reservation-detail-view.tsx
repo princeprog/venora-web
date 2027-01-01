@@ -32,6 +32,7 @@ import type { Reservation } from "@/services/operations/reservation.service"
 import { ReservationStatus } from "../components/reservation-status"
 import { CancelDialog, ExtendDialog, MoveDialog } from "./change-dialogs"
 import { DeskPaymentDialog } from "./desk-payment-dialog"
+import { SeriesCancelDialog, SeriesMoveDialog } from "./series-dialogs"
 
 const SOURCE: Record<string, string> = { online: "Online", walk_in: "At the desk", phone: "By phone" }
 const OPEN = new Set(["held", "under_review", "confirmed"])
@@ -57,7 +58,7 @@ function ReservationLoader({ business, reservationId }: { business: Membership; 
   )
 }
 
-type Dialog = "pay" | "move" | "extend" | "cancel" | "complete" | "no-show" | "exception" | null
+type Dialog = "pay" | "move" | "extend" | "cancel" | "complete" | "no-show" | "exception" | "series-move" | "series-cancel" | null
 
 function ReservationDetail({ business, reservation: r, timeZone }: { business: Membership; reservation: Reservation; timeZone: string }) {
   const { can } = useWorkspace()
@@ -69,6 +70,7 @@ function ReservationDetail({ business, reservation: r, timeZone }: { business: M
   const exception = useConfirmException(businessId)
   const manage = can("bookings.manage")
   const close = () => setDialog(null)
+  const seriesId = r.seriesId
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
@@ -145,6 +147,16 @@ function ReservationDetail({ business, reservation: r, timeZone }: { business: M
             Cancel booking
           </Button>
         )}
+        {manage && seriesId && OPEN.has(r.state) && (
+          <>
+            <Button type="button" variant="outline" onClick={() => setDialog("series-move")}>
+              Move this and later dates
+            </Button>
+            <Button type="button" variant="outline" className="text-destructive" onClick={() => setDialog("series-cancel")}>
+              Cancel this and later dates
+            </Button>
+          </>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
@@ -183,6 +195,12 @@ function ReservationDetail({ business, reservation: r, timeZone }: { business: M
                 <dd className="break-all">{r.customer.email}</dd>
               </>
             )}
+            {seriesId && (
+              <>
+                <dt className="text-muted-foreground">Repeats</dt>
+                <dd>Weekly, as part of a repeat booking</dd>
+              </>
+            )}
             <dt className="text-muted-foreground">Booked</dt>
             <dd>
               {SOURCE[r.source] ?? r.source}, {formatDateTime(r.createdAt, timeZone)}
@@ -206,10 +224,27 @@ function ReservationDetail({ business, reservation: r, timeZone }: { business: M
       </div>
 
       <History businessId={businessId} reservationId={r.id} timeZone={timeZone} />
+      {can("reports.view") && (
+        <Link
+          href={`/activity-history?kind=reservation&subject=${encodeURIComponent(r.id)}`}
+          className="justify-self-start text-sm underline underline-offset-4"
+        >
+          Who changed this booking
+        </Link>
+      )}
 
       {dialog === "pay" && <DeskPaymentDialog businessId={businessId} reservation={r} onClose={close} />}
       {dialog === "move" && <MoveDialog businessId={businessId} reservation={r} today={todayIn(timeZone)} onClose={close} />}
       {dialog === "extend" && <ExtendDialog businessId={businessId} reservation={r} onClose={close} />}
+      {dialog === "series-move" && seriesId && <SeriesMoveDialog businessId={businessId} reservation={{ ...r, seriesId }} onClose={close} />}
+      {dialog === "series-cancel" && seriesId && (
+        <SeriesCancelDialog
+          businessId={businessId}
+          reservation={{ ...r, seriesId }}
+          canWaive={can("bookings.override_policy")}
+          onClose={close}
+        />
+      )}
       {dialog === "cancel" && (
         <CancelDialog businessId={businessId} reservation={r} canWaive={can("bookings.override_policy")} onClose={close} />
       )}
