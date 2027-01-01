@@ -21,11 +21,23 @@ import {
   useSaveNote,
 } from "@/hooks/mutation/operations/use-booking-actions"
 import { useBranches } from "@/hooks/queries/business/use-branches"
-import { useBookingHistory, useBookingMoney, useReservation } from "@/hooks/queries/operations/use-reservations"
+import {
+  useBookingHistory,
+  useBookingMoney,
+  useBookingShares,
+  useReservation,
+} from "@/hooks/queries/operations/use-reservations"
 import { formatClock, formatPlainDate, todayIn } from "@/lib/dates"
 import { formErrors } from "@/lib/form-errors"
 import { formatDateTime, formatPeso } from "@/lib/format"
-import { PAYMENT_METHOD, REFUND_STATE, RESERVATION_STATUS, labelFor } from "@/lib/labels"
+import {
+  CONTRIBUTION_STATE,
+  PAYMENT_METHOD,
+  REFUND_STATE,
+  RESERVATION_STATUS,
+  SHARE_STATE,
+  labelFor,
+} from "@/lib/labels"
 import type { Membership } from "@/services/account/account.service"
 import { proofUrl } from "@/services/operations/payment.service"
 import type { Reservation } from "@/services/operations/reservation.service"
@@ -222,6 +234,8 @@ function ReservationDetail({ business, reservation: r, timeZone }: { business: M
         </section>
         <Money businessId={businessId} reservation={r} timeZone={timeZone} />
       </div>
+
+      <Shares businessId={business.businessId} reservationId={r.id} />
 
       <History businessId={businessId} reservationId={r.id} timeZone={timeZone} />
       {can("reports.view") && (
@@ -457,6 +471,46 @@ function History({ businessId, reservationId, timeZone }: { businessId: string; 
           </ol>
         )}
       </QueryState>
+    </section>
+  )
+}
+
+/**
+ * The guest's split of the price, if they made one. Venue shares are paid with proofs reviewed in the payment queue;
+ * organizer shares are between the players and never count toward this booking's balance.
+ */
+function Shares({ businessId, reservationId }: { businessId: string; reservationId: string }) {
+  const shares = useBookingShares(businessId, reservationId)
+  if (!shares.data || shares.data.length === 0) return null
+  return (
+    <section aria-labelledby="shares-title" className="grid gap-3 rounded-xl border p-4">
+      <h2 id="shares-title" className="font-semibold">
+        Split among players
+      </h2>
+      <ul className="grid gap-2 text-sm">
+        {shares.data.map((share) => {
+          const state = labelFor(SHARE_STATE, share.state)
+          return (
+            <li key={share.id} className="grid gap-1 rounded-lg border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p>
+                  <span className="font-medium">{share.label}</span> · <span className="tabular-nums">{formatPeso(share.amountDue)}</span>{" "}
+                  <span className="text-muted-foreground">
+                    {share.recipient === "venue" ? "paid to the venue" : "paid to the organizer, not counted here"}
+                  </span>
+                </p>
+                <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
+              </div>
+              {share.contributions.map((c, index) => (
+                <p key={index} className="text-muted-foreground">
+                  {c.payerName}, {formatPeso(c.amount)}
+                  {c.reference ? ` (ref. ${c.reference})` : ""}: {labelFor(CONTRIBUTION_STATE, c.state).label}
+                </p>
+              ))}
+            </li>
+          )
+        })}
+      </ul>
     </section>
   )
 }

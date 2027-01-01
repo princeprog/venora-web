@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
+import { CustomerPicker } from "@/components/shared/customer-picker"
 import { FormAlert } from "@/components/shared/form-alert"
 import { SelectField, TextAreaField, TextField } from "@/components/shared/form-fields"
 import { Modal } from "@/components/shared/modal"
@@ -14,11 +15,14 @@ import { useAvailability } from "@/hooks/queries/guest/use-availability"
 import { formatClock } from "@/lib/dates"
 import { focusFirstInvalid, formErrors } from "@/lib/form-errors"
 import { formatDuration } from "@/lib/format"
+import { useWorkspace } from "@/features/workspace/workspace-context"
+import type { CustomerSummary } from "@/services/customers/customer.service"
 import type { SpaceColumn } from "@/services/operations/calendar.service"
 
 /**
  * A walk-in or phone booking. It goes through the same quote and hold as a guest's (one availability check for
- * every channel), without a contact code. Afterwards the booking opens so the desk can take the payment.
+ * every channel), without a contact code. Picking a returning guest prices the time for them, so their membership
+ * applies, and fills in their contacts. Afterwards the booking opens so the desk can take the payment.
  */
 export function NewBookingDialog({
   businessId,
@@ -34,6 +38,8 @@ export function NewBookingDialog({
   onClose: () => void
 }) {
   const router = useRouter()
+  const { can } = useWorkspace()
+  const [guest, setGuest] = useState<CustomerSummary | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const quote = useCreateQuote()
   const book = useStaffBooking(businessId)
@@ -57,7 +63,16 @@ export function NewBookingDialog({
     const data = new FormData(event.currentTarget)
     const text = (name: string) => String(data.get(name) ?? "").trim()
     try {
-      const priced = await quote.mutateAsync({ spaceId, date, start: text("start"), durationMin, extras: [] })
+      const voucherCode = text("voucherCode").toUpperCase()
+      const priced = await quote.mutateAsync({
+        spaceId,
+        date,
+        start: text("start"),
+        durationMin,
+        extras: [],
+        ...(guest ? { customerId: guest.id } : {}),
+        ...(voucherCode ? { voucherCode } : {}),
+      })
       requestKey.current ??= crypto.randomUUID()
       const result = await book.mutateAsync({
         input: {
@@ -131,8 +146,36 @@ export function NewBookingDialog({
             </label>
           </div>
         </fieldset>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Guest name" name="name" required maxLength={120} autoComplete="off" error={errors.fields.name} />
+        {guest ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+            <p>
+              Returning guest: <span className="font-medium">{guest.name}</span>
+              {guest.member && " (member)"}
+            </p>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setGuest(null)}>
+              Change guest
+            </Button>
+          </div>
+        ) : (
+          can("customers.manage") && (
+            <CustomerPicker
+              businessId={businessId}
+              label="Find a returning guest"
+              hint="Optional. Search by name, email or phone so their membership applies."
+              onPick={setGuest}
+            />
+          )
+        )}
+        <div className="grid gap-4 sm:grid-cols-2" key={guest?.id ?? "new-guest"}>
+          <TextField
+            label="Guest name"
+            name="name"
+            required
+            maxLength={120}
+            autoComplete="off"
+            defaultValue={guest?.name ?? ""}
+            error={errors.fields.name}
+          />
           <TextField
             label="Mobile number"
             name="phone"
@@ -140,6 +183,7 @@ export function NewBookingDialog({
             autoComplete="off"
             maxLength={30}
             hint="Optional. For reminders and the booking link."
+            defaultValue={guest?.phone ?? ""}
             error={errors.fields.phone}
           />
           <TextField
@@ -149,7 +193,19 @@ export function NewBookingDialog({
             autoComplete="off"
             maxLength={254}
             hint="Optional."
+            defaultValue={guest?.email ?? ""}
             error={errors.fields.email}
+          />
+          <TextField
+            label="Voucher code"
+            name="voucherCode"
+            autoComplete="off"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={32}
+            hint="Optional. Taken off the court rental."
+            error={errors.fields.voucherCode}
           />
         </div>
         <TextAreaField label="Staff note" name="staffNote" rows={2} maxLength={1000} hint="Only staff see this." />

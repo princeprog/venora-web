@@ -78,7 +78,23 @@ export const API_ENDPOINTS = {
     extraStatus: (businessId: string, extraId: string) => `/businesses/${id(businessId)}/extras/${id(extraId)}/status`,
     extraStock: (businessId: string, extraId: string) => `/businesses/${id(businessId)}/extras/${id(extraId)}/stock`,
     blocks: (businessId: string) => `/businesses/${id(businessId)}/blocks`,
+    branding: (businessId: string) => `/businesses/${id(businessId)}/branding`,
+    logo: (businessId: string) => `/businesses/${id(businessId)}/logo`,
     cancelBlock: (businessId: string, blockId: string) => `/businesses/${id(businessId)}/blocks/${id(blockId)}/cancel`,
+  },
+  // Release 3: guests of a business, their memberships and internal notes, and discount codes.
+  customers: {
+    list: (businessId: string) => `/businesses/${id(businessId)}/customers`,
+    detail: (businessId: string, customerId: string) => `/businesses/${id(businessId)}/customers/${id(customerId)}`,
+    notes: (businessId: string, customerId: string) => `/businesses/${id(businessId)}/customers/${id(customerId)}/notes`,
+    merge: (businessId: string, customerId: string) => `/businesses/${id(businessId)}/customers/${id(customerId)}/merge`,
+    memberships: (businessId: string, customerId: string) =>
+      `/businesses/${id(businessId)}/customers/${id(customerId)}/memberships`,
+    allMemberships: (businessId: string) => `/businesses/${id(businessId)}/memberships`,
+    cancelMembership: (businessId: string, membershipId: string) =>
+      `/businesses/${id(businessId)}/memberships/${id(membershipId)}/cancel`,
+    vouchers: (businessId: string) => `/businesses/${id(businessId)}/vouchers`,
+    voucher: (businessId: string, voucherId: string) => `/businesses/${id(businessId)}/vouchers/${id(voucherId)}`,
   },
   publicVenue: {
     page: (slug: string) => `/venues/${id(slug)}`,
@@ -109,6 +125,12 @@ export const API_ENDPOINTS = {
     offerAction: (token: string, action: "accept" | "decline") => `/waitlist-offers/${id(token)}/${action}`,
     seriesPreview: "/series/preview",
     series: "/series",
+    // Release 3: the organizer splits the price from the booking link; each player pays from their share's link.
+    split: (token: string) => `/booking-links/${id(token)}/split`,
+    splitShare: (token: string, shareId: string, action: "cancel" | "link" | "received") =>
+      `/booking-links/${id(token)}/split/${id(shareId)}/${action}`,
+    share: (token: string) => `/shares/${id(token)}`,
+    shareProof: (token: string) => `/shares/${id(token)}/proof`,
   },
   // Day-to-day work at a business: calendar, front desk, bookings, payments, shifts and reports.
   operations: {
@@ -136,6 +158,8 @@ export const API_ENDPOINTS = {
     seriesAction: (businessId: string, seriesId: string, action: "cancel" | "move") =>
       `/businesses/${id(businessId)}/series/${id(seriesId)}/${action}`,
     activity: (businessId: string) => `/businesses/${id(businessId)}/activity`,
+    bookingShares: (businessId: string, reservationId: string) =>
+      `/businesses/${id(businessId)}/bookings/${id(reservationId)}/shares`,
     report: (businessId: string, report: string) => `/businesses/${id(businessId)}/reports/${id(report)}`,
     reportExport: (businessId: string, report: string) => `/businesses/${id(businessId)}/reports/${id(report)}/export`,
   },
@@ -171,6 +195,7 @@ export const API_ENDPOINTS = {
     resume: (businessId: string) => `/businesses/${id(businessId)}/subscription/resume`,
     plan: (businessId: string) => `/businesses/${id(businessId)}/subscription/plan`,
     history: (businessId: string) => `/businesses/${id(businessId)}/subscription/history`,
+    planChange: (businessId: string) => `/businesses/${id(businessId)}/subscription/plan-change`,
   },
   admin: {
     users: "/admin/users",

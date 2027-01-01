@@ -1,4 +1,5 @@
 import { API_ENDPOINTS } from "@/constants/api-config"
+import type { SplitShare } from "@/services/guest/split.service"
 import { apiRequest } from "@/services/request/api-request"
 import type { HoldResult, ReservationState } from "@/services/guest/booking.service"
 
@@ -143,4 +144,9 @@ export function getHistory(reservationId: string, signal?: AbortSignal) {
 /** Checks in from the QR code on the guest's booking page (`VENORA:<reference>`); a bare reference works too. */
 export function scanCheckIn(businessId: string, code: string) {
   return apiRequest<CheckInResult>(API_ENDPOINTS.operations.scan(businessId), { method: "POST", body: { code } })
+}
+
+/** A booking's split shares for staff. A venue share's proof is reviewed in the usual payment queue. */
+export function listBookingShares(businessId: string, reservationId: string, signal?: AbortSignal) {
+  return apiRequest<SplitShare[]>(API_ENDPOINTS.operations.bookingShares(businessId, reservationId), { signal })
 }

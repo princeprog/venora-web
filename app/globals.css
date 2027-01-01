@@ -240,3 +240,27 @@ body {
 :root:has([data-booking-bar]) {
   scroll-padding-bottom: 8rem;
 }
+
+/*
+ * A venue's own color on its booking page, set inline as --brand. The API only accepts colors that white text reads
+ * on at 4.5:1 or more, so white is a correct fallback; where contrast-color() exists the browser picks the stronger
+ * of black and white. Tints mix with white in oklab, which stays in gamut.
+ */
+.brand-fill {
+  background-color: var(--brand);
+  color: white;
+}
+@supports (color: contrast-color(red)) {
+  .brand-fill {
+    color: contrast-color(var(--brand));
+  }
+}
+.brand-tint {
+  background-color: color-mix(in oklab, var(--brand) 10%, white);
+  border-color: color-mix(in oklab, var(--brand) 35%, white);
+}
+/* A color sample in settings: the color itself is the information, so forced colors keep it. */
+.brand-swatch {
+  background-color: var(--brand);
+  forced-color-adjust: none;
+}

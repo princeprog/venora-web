@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { MapPinIcon, PhoneIcon, UsersIcon } from "lucide-react"
@@ -11,23 +12,40 @@ import { FindBooking } from "./find-booking"
 
 /**
  * The public page of one venue, rendered on the server. Times are the branch's wall clock. Only published spaces
- * with booking rules can be booked online; the rest are listed so guests know to call.
+ * with booking rules can be booked online; the rest are listed so guests know to call. A venue on the Business plan
+ * can add its own color (as --brand, see .brand-fill in globals.css) and a welcome message.
  */
 export function VenueView({ venue }: { venue: VenuePage }) {
   const type = VENUE_TYPES.find((t) => t.value === venue.type)?.label
   const phone = venue.contact?.phone
   const email = venue.contact?.email
+  const brand = venue.branding?.brandColor ?? null
+  const welcome = venue.branding?.welcomeText ?? null
   return (
-    <main className="mx-auto grid w-full max-w-4xl gap-8 px-4 py-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          {venue.logoUrl && (
-            <Image src={venue.logoUrl} alt="" width={56} height={56} className="size-14 rounded-lg border object-cover" />
-          )}
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{venue.name}</h1>
-            {type && <p className="text-sm text-muted-foreground">{type}</p>}
+    <main
+      className="mx-auto grid w-full max-w-4xl gap-8 px-4 py-8"
+      style={brand ? ({ "--brand": brand } as CSSProperties) : undefined}
+    >
+      <header
+        className={`flex flex-wrap items-start justify-between gap-4${brand ? " brand-tint rounded-xl border p-4" : ""}`}
+      >
+        <div className="grid gap-3">
+          <div className="flex items-center gap-3">
+            {venue.logoUrl && (
+              <Image
+                src={venue.logoUrl}
+                alt=""
+                width={56}
+                height={56}
+                className="size-14 rounded-lg border bg-background object-contain"
+              />
+            )}
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight">{venue.name}</h1>
+              {type && <p className="text-sm text-muted-foreground">{type}</p>}
+            </div>
           </div>
+          {welcome && <p className="max-w-prose text-sm whitespace-pre-line">{welcome}</p>}
         </div>
         <FindBooking slug={venue.slug} />
       </header>
@@ -49,13 +67,29 @@ export function VenueView({ venue }: { venue: VenuePage }) {
       )}
 
       {venue.branches.map((branch) => (
-        <BranchSection key={branch.id} slug={venue.slug} branch={branch} showName={venue.branches.length > 1} />
+        <BranchSection
+          key={branch.id}
+          slug={venue.slug}
+          branch={branch}
+          showName={venue.branches.length > 1}
+          branded={brand !== null}
+        />
       ))}
     </main>
   )
 }
 
-function BranchSection({ slug, branch, showName }: { slug: string; branch: PublicBranch; showName: boolean }) {
+function BranchSection({
+  slug,
+  branch,
+  showName,
+  branded,
+}: {
+  slug: string
+  branch: PublicBranch
+  showName: boolean
+  branded: boolean
+}) {
   const headingId = `branch-${branch.id}`
   return (
     <section aria-labelledby={headingId} className="grid gap-4">
@@ -75,7 +109,7 @@ function BranchSection({ slug, branch, showName }: { slug: string; branch: Publi
         <ul className="grid gap-4 sm:grid-cols-2">
           {branch.spaces.map((space) => (
             <li key={space.id} className="grid">
-              <SpaceCard slug={slug} space={space} />
+              <SpaceCard slug={slug} space={space} branded={branded} />
             </li>
           ))}
         </ul>
@@ -92,7 +126,7 @@ function BranchSection({ slug, branch, showName }: { slug: string; branch: Publi
   )
 }
 
-function SpaceCard({ slug, space }: { slug: string; space: PublicSpace }) {
+function SpaceCard({ slug, space, branded }: { slug: string; space: PublicSpace; branded: boolean }) {
   const photo = space.images[0]
   const bookable = space.policy !== null
   return (
@@ -136,7 +170,7 @@ function SpaceCard({ slug, space }: { slug: string; space: PublicSpace }) {
         {bookable ? (
           <Link
             href={`/b/${encodeURIComponent(slug)}/book?space=${encodeURIComponent(space.id)}`}
-            className={buttonVariants({ size: "lg", className: "w-full" })}
+            className={buttonVariants({ size: "lg", className: branded ? "brand-fill w-full" : "w-full" })}
           >
             Book<span className="sr-only"> {space.name}</span>
           </Link>

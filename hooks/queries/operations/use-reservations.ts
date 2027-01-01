@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 import { getBookingMoney } from "@/services/operations/payment.service"
-import { getHistory, getReservation, listReservations } from "@/services/operations/reservation.service"
+import { getHistory, getReservation, listBookingShares, listReservations } from "@/services/operations/reservation.service"
 import { operationsKeys } from "./operations.keys"
 
 export function useReservations(businessId: string, params: { branchId?: string; from: string; to: string; state?: string }) {
@@ -33,5 +33,13 @@ export function useBookingHistory(businessId: string, reservationId: string) {
   return useQuery({
     queryKey: operationsKeys.history(businessId, reservationId),
     queryFn: ({ signal }) => getHistory(reservationId, signal),
+  })
+}
+
+/** Players pay from their own links; the list refreshes with every desk action and calendar event. */
+export function useBookingShares(businessId: string, reservationId: string) {
+  return useQuery({
+    queryKey: [...operationsKeys.reservation(businessId, reservationId), "shares"] as const,
+    queryFn: ({ signal }) => listBookingShares(businessId, reservationId, signal),
   })
 }

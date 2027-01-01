@@ -8,6 +8,8 @@ import {
   ConciergeBellIcon,
   CreditCardIcon,
   ConstructionIcon,
+  ContactIcon,
+  IdCardIcon,
   HistoryIcon,
   HourglassIcon,
   HouseIcon,
@@ -21,6 +23,7 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
   TagIcon,
+  TicketPercentIcon,
   UsersIcon,
   type LucideIcon,
 } from "lucide-react"
@@ -45,8 +48,16 @@ export const NAVIGATION: NavGroup[] = [
       { href: "/calendar", label: "Calendar", icon: CalendarDaysIcon, permission: "calendar.view" },
       { href: "/check-ins", label: "Front desk", icon: ConciergeBellIcon, permission: "calendar.view" },
       { href: "/reservations", label: "Reservations", icon: ClipboardListIcon, permission: "calendar.view" },
-      { href: "/waiting-list", label: "Waiting list", icon: HourglassIcon, permission: "calendar.view" },
       { href: "/onboarding", label: "Setup", icon: ClipboardCheckIcon, permission: "venue.manage" },
+    ],
+  },
+  {
+    label: "Customers",
+    businessOnly: true,
+    items: [
+      { href: "/customers", label: "Customers", icon: ContactIcon, permission: "customers.manage" },
+      { href: "/waiting-list", label: "Waiting list", icon: HourglassIcon, permission: "calendar.view" },
+      { href: "/memberships", label: "Memberships", icon: IdCardIcon, permission: "customers.manage" },
     ],
   },
   {
@@ -66,6 +77,7 @@ export const NAVIGATION: NavGroup[] = [
       { href: "/refunds", label: "Refunds", icon: Undo2Icon, permission: "bookings.manage" },
       { href: "/pricing", label: "Pricing", icon: TagIcon, permission: "venue.manage" },
       { href: "/services", label: "Services", icon: SparklesIcon, permission: "venue.manage" },
+      { href: "/vouchers", label: "Vouchers", icon: TicketPercentIcon, permission: "venue.manage" },
     ],
   },
   {

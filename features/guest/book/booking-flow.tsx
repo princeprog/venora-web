@@ -10,15 +10,33 @@ import { useCreateQuote, usePlaceHold } from "@/hooks/mutation/guest/use-booking
 import { formatClock, formatPlainDate, todayIn } from "@/lib/dates"
 import { formatDuration, formatPeso } from "@/lib/format"
 import type { VenuePage } from "@/services/guest/public-venue.service"
-import type { Alternative, CheckVerified, Quote } from "@/services/guest/booking.service"
+import type { Alternative, CheckVerified, Quote, QuoteInput } from "@/services/guest/booking.service"
 import { isApiError } from "@/services/request/api-request"
 import { STEPS, alternativesOf, bookableSpaces, defaultDuration, durationOptions, type BookableSpace, type Step } from "./booking-types"
 import { ContactStep, type ContactDetails } from "./contact-step"
 import { ReviewStep } from "./review-step"
 import { formatErrors } from "./step-errors"
 import { TimeStep } from "./time-step"
+import { VoucherForm } from "./voucher-form"
 
 type Selection = { spaceId: string; date: string; durationMin: number; start: string | null; extras: Record<string, number> }
+
+/** Who and what a quote is for besides the time: the verified contact (for a membership) and a voucher code. */
+type QuoteFor = { checkId: string | null; voucherCode: string | null }
+
+function quoteInput(selection: Selection & { start: string }, quoteFor: QuoteFor): QuoteInput {
+  return {
+    spaceId: selection.spaceId,
+    date: selection.date,
+    start: selection.start,
+    durationMin: selection.durationMin,
+    extras: Object.entries(selection.extras)
+      .filter(([, quantity]) => quantity > 0)
+      .map(([serviceId, quantity]) => ({ serviceId, quantity })),
+    ...(quoteFor.checkId ? { contactCheckId: quoteFor.checkId } : {}),
+    ...(quoteFor.voucherCode ? { voucherCode: quoteFor.voucherCode } : {}),
+  }
+}
 
 const FORM_IDS: Record<Step, string> = { time: "booking-time", contact: "booking-contact", review: "booking-review" }
 
@@ -43,7 +61,13 @@ export function BookingFlow({ venue, initialSpaceId }: { venue: VenuePage; initi
 function Flow({ slug, spaces, first }: { slug: string; spaces: BookableSpace[]; first: BookableSpace }) {
   const router = useRouter()
   const quote = useCreateQuote()
+  // A separate request for trying a voucher, so a wrong code leaves the current price in place.
+  const voucherQuote = useCreateQuote()
   const hold = usePlaceHold()
+  // The price shown: the last quote either request returned. Cleared when the time changes or a quote fails.
+  const [priced, setPriced] = useState<Quote | undefined>()
+  const [voucher, setVoucher] = useState<string | null>(null)
+  const quotedFor = useRef<string | null>(null)
   const [step, setStep] = useState<Step>("time")
   const [selection, setSelection] = useState<Selection>(() => ({
     spaceId: first.id,
@@ -77,27 +101,69 @@ function Flow({ slug, spaces, first }: { slug: string; spaces: BookableSpace[]; 
 
   useEffect(() => () => window.clearTimeout(extrasTimer.current), [])
 
-  function requestQuote(next: Selection, onQuoted?: (quote: Quote) => void) {
-    if (!next.start) return
-    quote.mutate(
-      {
-        spaceId: next.spaceId,
-        date: next.date,
-        start: next.start,
-        durationMin: next.durationMin,
-        extras: Object.entries(next.extras)
-          .filter(([, quantity]) => quantity > 0)
-          .map(([serviceId, quantity]) => ({ serviceId, quantity })),
+  /**
+   * Prices the selection for the verified guest (so their membership applies) with the applied voucher. If the
+   * voucher no longer applies (used up, or not valid on the new date), the time is priced again without it.
+   */
+  function requestQuote(next: Selection, onQuoted?: (quote: Quote) => void, override: Partial<QuoteFor> = {}) {
+    const start = next.start
+    if (!start) return
+    const quoteFor: QuoteFor = { checkId: verified?.id ?? null, voucherCode: voucher, ...override }
+    quote.mutate(quoteInput({ ...next, start }, quoteFor), {
+      onSuccess: (result) => {
+        setPriced(result)
+        quotedFor.current = quoteFor.checkId
+        onQuoted?.(result)
       },
-      { onSuccess: onQuoted }
-    )
+      onError: (error) => {
+        setPriced(undefined)
+        if (!isApiError(error)) return
+        const voucherProblem = error.fieldErrors.voucherCode
+        if (voucherProblem && quoteFor.voucherCode) {
+          setVoucher(null)
+          setReviewNotice(`Voucher ${quoteFor.voucherCode} was removed: ${voucherProblem}`)
+          requestQuote(next, onQuoted, { ...quoteFor, voucherCode: null })
+        } else if (error.code === "contact_not_verified") {
+          setVerified(null)
+          setContactNotice(error.message)
+          setStep("contact")
+        }
+      },
+    })
+  }
+
+  function applyVoucher(code: string) {
+    const start = selection.start
+    if (!start) return
+    const checkId = verified?.id ?? null
+    voucherQuote.mutate(quoteInput({ ...selection, start }, { checkId, voucherCode: code }), {
+      onSuccess: (result) => {
+        setPriced(result)
+        setVoucher(code)
+        quotedFor.current = checkId
+        quote.reset()
+        hold.reset()
+        setReviewNotice(`Voucher ${code} is applied. Here is the new price.`)
+      },
+    })
+  }
+
+  function removeVoucher() {
+    setVoucher(null)
+    voucherQuote.reset()
+    hold.reset()
+    requestQuote(selection, () => setReviewNotice("The voucher is removed. Here is the price without it."), {
+      voucherCode: null,
+    })
   }
 
   /** A new day, length or space: the chosen start no longer applies. */
   function choose(patch: Partial<Selection>) {
     setSelection((current) => ({ ...current, ...patch, start: null }))
     setTimeError(undefined)
+    setPriced(undefined)
     quote.reset()
+    voucherQuote.reset()
     hold.reset()
   }
 
@@ -154,12 +220,20 @@ function Flow({ slug, spaces, first }: { slug: string; spaces: BookableSpace[]; 
       document.querySelector<HTMLInputElement>('input[name="start"]')?.focus()
       return
     }
-    if (quote.data) setStep(verified ? "review" : "contact")
+    if (priced) setStep(verified ? "review" : "contact")
     else if (!quote.isPending) requestQuote(selection, () => setStep(verified ? "review" : "contact"))
   }
 
+  /** After the contact is verified, price again for this guest unless the current price already is for them. */
+  function continueFromContact(check: CheckVerified) {
+    setStep("review")
+    if (priced && quotedFor.current === check.id) return
+    setPriced(undefined)
+    requestQuote(selection, undefined, { checkId: check.id })
+  }
+
   function placeHold() {
-    const current = quote.data
+    const current = priced
     if (!current || !verified) return
     if (holdKey.current?.quoteId !== current.id) holdKey.current = { quoteId: current.id, key: crypto.randomUUID() }
     setReviewNotice(null)
@@ -184,6 +258,10 @@ function Flow({ slug, spaces, first }: { slug: string; spaces: BookableSpace[]; 
             setVerified(null)
             setContactNotice(error.message)
             setStep("contact")
+          } else if (error.code === "quote_for_other_guest") {
+            hold.reset()
+            setPriced(undefined)
+            requestQuote(selection, () => setReviewNotice("Here is the price for your contact. Check it and hold again."))
           }
         },
       }
@@ -270,14 +348,14 @@ function Flow({ slug, spaces, first }: { slug: string; spaces: BookableSpace[]; 
               setVerified(check)
               if (check) setContactNotice(null)
             }}
-            onContinue={() => setStep("review")}
+            onContinue={continueFromContact}
             notice={contactNotice}
           />
         )}
-        {step === "review" && quote.data && verified && (
+        {step === "review" && priced && verified && (
           <ReviewStep
             formId={FORM_IDS.review}
-            quote={quote.data}
+            quote={priced}
             details={details}
             destination={verified.destination}
             accepted={accepted}
@@ -287,12 +365,28 @@ function Flow({ slug, spaces, first }: { slug: string; spaces: BookableSpace[]; 
             alternatives={holdAlternatives}
             onAlternative={chooseAlternative}
             onSubmit={placeHold}
+            voucher={
+              <VoucherForm
+                applied={voucher}
+                pending={voucherQuote.isPending || quote.isPending}
+                error={voucherQuote.isError ? (formatErrors(voucherQuote.error) ?? undefined) : undefined}
+                onApply={applyVoucher}
+                onRemove={removeVoucher}
+              />
+            }
           />
         )}
-        {step === "review" && !quote.data && (
-          <p role="status" className="text-sm text-muted-foreground">
-            {quote.isPending ? "Getting the price" : "Choose a time again to see the price."}
-          </p>
+        {step === "review" && !priced && (
+          <div role="status" className="grid gap-1 text-sm text-muted-foreground">
+            {quote.isPending ? (
+              <p>Getting the price</p>
+            ) : (
+              <>
+                {quote.isError && <p className="text-destructive">{formatErrors(quote.error)}</p>}
+                <p>Choose a time again to see the price.</p>
+              </>
+            )}
+          </div>
         )}
       </section>
 
@@ -302,8 +396,8 @@ function Flow({ slug, spaces, first }: { slug: string; spaces: BookableSpace[]; 
             ? `${formatPlainDate(selection.date, { weekday: "short", month: "short", day: "numeric" })}, ${formatClock(selection.start)} · ${formatDuration(selection.durationMin)}`
             : formatPlainDate(selection.date, { weekday: "short", month: "short", day: "numeric" })
         }
-        quote={quote.data}
-        pricing={quote.isPending}
+        quote={priced}
+        pricing={quote.isPending || voucherQuote.isPending}
       >
         {step === "time" && (
           <Button type="submit" form={FORM_IDS.time} size="lg" disabled={quote.isPending}>
@@ -318,9 +412,14 @@ function Flow({ slug, spaces, first }: { slug: string; spaces: BookableSpace[]; 
           ) : (
             <span className="text-right text-sm text-muted-foreground">Next: confirm your contact</span>
           ))}
-        {step === "review" && quote.data && (
-          <Button type="submit" form={FORM_IDS.review} size="lg" disabled={hold.isPending || hold.isSuccess}>
-            {quote.data.deposit > 0 ? `Hold and pay ${formatPeso(quote.data.deposit)}` : "Book this time"}
+        {step === "review" && priced && (
+          <Button
+            type="submit"
+            form={FORM_IDS.review}
+            size="lg"
+            disabled={hold.isPending || hold.isSuccess || voucherQuote.isPending}
+          >
+            {priced.deposit > 0 ? `Hold and pay ${formatPeso(priced.deposit)}` : "Book this time"}
           </Button>
         )}
       </BookingBar>

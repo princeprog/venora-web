@@ -1,6 +1,6 @@
 "use client"
 
-import type { FormEvent } from "react"
+import type { FormEvent, ReactNode } from "react"
 
 import { CheckboxField } from "@/components/shared/form-fields"
 import { FormAlert } from "@/components/shared/form-alert"
@@ -23,6 +23,7 @@ export function ReviewStep({
   alternatives,
   onAlternative,
   onSubmit,
+  voucher,
 }: {
   formId: string
   quote: Quote
@@ -35,6 +36,8 @@ export function ReviewStep({
   alternatives: Alternative[]
   onAlternative: (alternative: Alternative) => void
   onSubmit: () => void
+  /** The voucher form. It sits outside the review form, because forms cannot be nested. */
+  voucher?: ReactNode
 }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -42,7 +45,7 @@ export function ReviewStep({
   }
 
   return (
-    <form id={formId} method="post" onSubmit={submit} className="grid gap-6">
+    <div className="grid gap-6">
       {notice && (
         <p role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
           {notice}
@@ -66,7 +69,9 @@ export function ReviewStep({
                   {line.label}
                   {line.kind === "extra" && line.quantity > 1 ? ` × ${line.quantity}` : ""}
                 </th>
-                <td className="py-2 text-right tabular-nums">{formatPeso(line.amount)}</td>
+                <td className={`py-2 text-right tabular-nums${line.kind === "discount" ? " text-emerald-700 dark:text-emerald-400" : ""}`}>
+                  {formatPeso(line.amount)}
+                </td>
               </tr>
             ))}
             <tr className="border-t font-medium">
@@ -78,6 +83,8 @@ export function ReviewStep({
           </tbody>
         </table>
       </BookingSummary>
+
+      {voucher}
 
       <div className="grid gap-1 text-sm">
         <p>
@@ -106,6 +113,7 @@ export function ReviewStep({
         </details>
       )}
 
+      <form id={formId} method="post" onSubmit={submit} className="grid gap-6">
       <CheckboxField
         label="I accept the venue's terms and the deposit and cancellation rules above."
         name="acceptTerms"
@@ -119,6 +127,7 @@ export function ReviewStep({
       ) : (
         <FormAlert message={error} />
       )}
-    </form>
+      </form>
+    </div>
   )
 }

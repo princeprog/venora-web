@@ -16,8 +16,10 @@ import { PAYMENT_METHOD } from "@/lib/labels"
 import type { CancelResult, GuestBooking, GuestMoney } from "@/services/guest/booking.service"
 import { CancelBooking } from "./cancel-booking"
 import { ChangeBooking } from "./change-booking"
+import { SplitCost } from "./split-cost"
 
 const CANCELABLE = new Set(["held", "under_review", "confirmed"])
+const SPLITTABLE = new Set(["held", "under_review", "confirmed", "checked_in"])
 
 const PROOF_STATE = {
   submitted: { label: "Being checked", tone: "info" },
@@ -94,6 +96,8 @@ function Booking({ token, booking }: { token: string; booking: GuestBooking }) {
       )}
 
       <Money token={token} booking={booking} />
+
+      {SPLITTABLE.has(booking.state) && !canceled && <SplitCost token={token} />}
 
       {booking.items.length > 0 && (
         <section aria-labelledby="items-title" className="grid gap-2 rounded-xl border bg-background p-4">

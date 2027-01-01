@@ -50,6 +50,8 @@ export type VenuePage = {
   contact: Record<string, string> | null
   paymentInstructions: Record<string, string> | null
   branches: PublicBranch[]
+  /** The venue's color and welcome on the Business plan; null when it has none or its plan does not include them. */
+  branding: { brandColor: string | null; welcomeText: string | null } | null
 }
 
 /** 404 when the venue does not exist or is not published. */

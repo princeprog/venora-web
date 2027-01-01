@@ -60,6 +60,16 @@ export function startOfDayInstant(date: string, timeZone: string): string {
   return temporal().PlainDate.from(date).toZonedDateTime({ timeZone }).toInstant().toString()
 }
 
+/** The date an instant falls on in a time zone. */
+export function dateOfInstant(instant: string, timeZone: string): string {
+  return temporal().Instant.from(instant).toZonedDateTimeISO(timeZone).toPlainDate().toString()
+}
+
+/** The last day an exclusive end instant covers: an end at midnight belongs to the day before. */
+export function lastDayBefore(instant: string, timeZone: string): string {
+  return temporal().Instant.from(instant).subtract({ nanoseconds: 1 }).toZonedDateTimeISO(timeZone).toPlainDate().toString()
+}
+
 /** Clock times every `step` minutes, with "24:00" (end of day) last when asked for. */
 export function timeOptions(step = 30, endOfDay = true): { value: string; label: string }[] {
   const options: { value: string; label: string }[] = []

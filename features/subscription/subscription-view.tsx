@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
+import type { UseQueryResult } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { FormAlert } from "@/components/shared/form-alert"
@@ -18,14 +19,14 @@ import {
 } from "@/hooks/mutation/billing/use-billing-mutations"
 import { useInvoices, useSubscriptionHistory } from "@/hooks/queries/billing/use-billing"
 import { usePlans } from "@/hooks/queries/business/use-plans"
-import { useSubscription } from "@/hooks/queries/subscription/use-subscription"
+import { usePlanChangePreview, useSubscription } from "@/hooks/queries/subscription/use-subscription"
 import { formErrors } from "@/lib/form-errors"
 import { BILLING_TIME_ZONE, formatDate, formatDateTime, formatPeso } from "@/lib/format"
 import { BILLING_PAYMENT_STATE, INVOICE_STATE, PAYMENT_METHOD, SUBSCRIPTION_STATE, labelFor } from "@/lib/labels"
 import type { Membership } from "@/services/account/account.service"
 import { billingProofUrl, type Invoice } from "@/services/billing/billing.service"
 import type { Plan, PlanLimits } from "@/services/business/business.service"
-import type { Subscription } from "@/services/subscription/subscription.service"
+import type { PlanChangePreview, Subscription } from "@/services/subscription/subscription.service"
 import { PayInvoiceForm } from "./pay-invoice-form"
 
 const day = (instant: string | null) => (instant ? formatDate(instant, BILLING_TIME_ZONE) : "—")
@@ -327,6 +328,7 @@ function ChangePlan({ businessId, subscription }: { businessId: string; subscrip
   const plans = usePlans()
   const change = useChangePlan(businessId)
   const [chosen, setChosen] = useState(subscription.planCode)
+  const preview = usePlanChangePreview(businessId, chosen === subscription.planCode ? null : chosen)
   if (!["trialing", "active", "past_due"].includes(subscription.effectiveState)) return null
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -373,14 +375,69 @@ function ChangePlan({ businessId, subscription }: { businessId: string; subscrip
                 ))}
               </div>
             </fieldset>
+            {chosen !== subscription.planCode && <ChangePreview query={preview} />}
             <FormAlert message={formErrors(change.error).message} />
-            <Button type="submit" className="justify-self-start" disabled={change.isPending || chosen === subscription.planCode}>
+            <Button
+              type="submit"
+              className="justify-self-start"
+              disabled={change.isPending || chosen === subscription.planCode || preview.isPending}
+            >
               Change plan
             </Button>
           </form>
         )}
       </QueryState>
     </section>
+  )
+}
+
+/**
+ * What the chosen plan means before the owner confirms: the new price, limits already passed (kept, but nothing new
+ * can be added), and features that stop for new work. Shown as text in a live region, so it is read when it changes.
+ */
+function ChangePreview({ query }: { query: UseQueryResult<PlanChangePreview> }) {
+  if (query.isPending) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        Checking what changes
+      </p>
+    )
+  }
+  if (query.isError) return <FormAlert message={formErrors(query.error).message} />
+  const p = query.data
+  const clean = p.overLimits.length === 0 && p.featuresLost.length === 0
+  return (
+    <div role="status" className="grid gap-2 rounded-xl border p-4 text-sm">
+      <p className="font-medium">
+        On {p.toPlanName}: {formatPeso(p.price)} a month from the next invoice.
+      </p>
+      {clean && <p className="text-muted-foreground">Everything you use now is included.</p>}
+      {p.overLimits.length > 0 && (
+        <div className="grid gap-1">
+          <p>You already have more than this plan allows. They stay, but you cannot add more:</p>
+          <ul className="list-disc pl-5">
+            {p.overLimits.map((o) => (
+              <li key={o.key}>
+                {o.label}: {o.current} in use, {o.limit} allowed
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {p.featuresLost.length > 0 && (
+        <div className="grid gap-1">
+          <p>These stop for new work:</p>
+          <ul className="list-disc pl-5">
+            {p.featuresLost.map((f) => (
+              <li key={f.key}>
+                {f.label}: {f.effect}
+                {f.inUse > 0 && ` (${f.inUse} in use now)`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   )
 }
 

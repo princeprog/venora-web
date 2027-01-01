@@ -184,6 +184,9 @@ export const ACTIVITY_SUBJECT: Record<string, string> = {
   calendar_exception: "Special date",
   resource: "Court section",
   support_case: "Support case",
+  customer: "Guest",
+  membership: "Membership",
+  voucher: "Voucher",
 }
 
 /** "booking.change_approved" reads "Change approved"; "booking.no_show" reads "No-show". */
@@ -201,4 +204,44 @@ export const SERIES_DATE_PROBLEM: Record<string, string> = {
   closed: "Closed",
   too_soon: "Too soon to book",
   taken: "Already taken",
+}
+
+/** A guest's membership. A current one is active and valid today. */
+export const MEMBERSHIP_STATE: Record<string, Label> = {
+  current: { label: "Current", tone: "success" },
+  upcoming: { label: "Starts later", tone: "info" },
+  lapsed: { label: "Ended", tone: "neutral" },
+  canceled: { label: "Canceled", tone: "neutral" },
+}
+
+/** A voucher by its dates, limits and switch right now. */
+export const VOUCHER_STATUS: Record<string, Label> = {
+  open: { label: "Open", tone: "success" },
+  scheduled: { label: "Starts later", tone: "info" },
+  ended: { label: "Ended", tone: "neutral" },
+  used_up: { label: "Used up", tone: "warning" },
+  off: { label: "Turned off", tone: "neutral" },
+}
+
+/** One booking's use of a voucher: held with the booking, used once it is confirmed. */
+export const REDEMPTION_STATE: Record<string, Label> = {
+  held: { label: "Held with a booking", tone: "info" },
+  used: { label: "Used", tone: "success" },
+  released: { label: "Released", tone: "neutral" },
+}
+
+/** A part of the cost shared with another player. */
+export const SHARE_STATE: Record<string, Label> = {
+  open: { label: "Not paid yet", tone: "warning" },
+  under_review: { label: "Payment being checked", tone: "info" },
+  paid: { label: "Paid", tone: "success" },
+  canceled: { label: "Canceled", tone: "neutral" },
+  closed: { label: "Closed", tone: "neutral" },
+}
+
+/** A player's payment toward a share. */
+export const CONTRIBUTION_STATE: Record<string, Label> = {
+  submitted: { label: "Being checked", tone: "info" },
+  confirmed: { label: "Confirmed", tone: "success" },
+  rejected: { label: "Not accepted", tone: "danger" },
 }

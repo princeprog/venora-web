@@ -16,6 +16,7 @@ import { focusFirstInvalid, formErrors } from "@/lib/form-errors"
 import { VENUE_TYPES } from "@/lib/labels"
 import type { Membership } from "@/services/account/account.service"
 import type { Business, PaymentInstructions, VenueContact } from "@/services/business/business.service"
+import { BrandingSection } from "./branding-section"
 
 export function SettingsScreen() {
   return (
@@ -36,6 +37,7 @@ function SettingsView({ business }: { business: Membership }) {
       <QueryState query={profile} label="the venue profile">
         {(loaded) => <ProfileForm business={loaded} canEdit={business.allBranches} />}
       </QueryState>
+      <BrandingSection business={business} />
     </div>
   )
 }

@@ -53,6 +53,10 @@ export type Quote = {
   holdMin: number
   cancelMin: number
   terms: { text?: string }
+  /** Priced for one guest (a membership may apply); only that guest can hold it. */
+  forGuest: boolean
+  /** The discount code applied, if any. */
+  voucherCode: string | null
 }
 
 export type QuoteInput = {
@@ -61,6 +65,12 @@ export type QuoteInput = {
   start: string
   durationMin: number
   extras: { serviceId: string; quantity: number }[]
+  /** A discount code the guest typed (400 on `voucherCode` when it does not apply). */
+  voucherCode?: string | null
+  /** The guest's verified, unused contact check: prices it for them, so their membership applies. */
+  contactCheckId?: string | null
+  /** A guest picked by staff. */
+  customerId?: string | null
 }
 
 export type ContactChannel = "email" | "phone"
