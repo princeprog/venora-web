@@ -168,6 +168,7 @@ export const CHANGE_SOURCE: Record<string, string> = {
 /** The record an activity entry is about. */
 export const ACTIVITY_SUBJECT: Record<string, string> = {
   reservation: "Booking",
+  contribution_return: "Venora Play return",
   refund: "Refund",
   register_shift: "Register shift",
   blocked_schedule: "Closure",
@@ -244,4 +245,45 @@ export const CONTRIBUTION_STATE: Record<string, Label> = {
   submitted: { label: "Being checked", tone: "info" },
   confirmed: { label: "Confirmed", tone: "success" },
   rejected: { label: "Not accepted", tone: "danger" },
+}
+
+/** Venora Play: a game's sign-ups. */
+export const GAME_STATE: Record<string, Label> = {
+  draft: { label: "Private draft", tone: "neutral" },
+  open: { label: "Open for sign-ups", tone: "success" },
+  paused: { label: "Sign-ups paused", tone: "warning" },
+  closed: { label: "Sign-ups closed", tone: "neutral" },
+  canceled: { label: "Canceled", tone: "danger" },
+}
+
+/** A player's place in a game. */
+export const PLAYER_STATE: Record<string, Label> = {
+  requested: { label: "Asked to join", tone: "info" },
+  joined: { label: "In the game", tone: "success" },
+  waiting: { label: "In the queue", tone: "warning" },
+  offered: { label: "Place offered", tone: "info" },
+  left: { label: "Left", tone: "neutral" },
+  removed: { label: "Removed", tone: "danger" },
+  declined: { label: "Not accepted", tone: "neutral" },
+  lapsed: { label: "Offer ran out", tone: "neutral" },
+}
+
+/** Money a player asked back. */
+export const RETURN_STATUS: Record<string, Label> = {
+  requested: { label: "Asked back", tone: "warning" },
+  refunding: { label: "Refund in progress", tone: "info" },
+  completed: { label: "Returned", tone: "success" },
+  declined: { label: "Not returned", tone: "neutral" },
+}
+
+export const GAME_LEVEL: Record<string, string> = {
+  all: "All levels",
+  beginner: "Beginner",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+}
+
+export const JOINING: Record<string, string> = {
+  open: "First come, first served",
+  approval: "The organizer accepts each player",
 }

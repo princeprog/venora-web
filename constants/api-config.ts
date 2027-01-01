@@ -186,6 +186,25 @@ export const API_ENDPOINTS = {
     closeShift: (shiftId: string) => `/shifts/${id(shiftId)}/close`,
     reviewShift: (shiftId: string) => `/shifts/${id(shiftId)}/review`,
   },
+  // Venora Play (Release 4): players and organizers act with their own account; browsing games is public.
+  play: {
+    profile: "/play/profile",
+    games: "/play/games",
+    game: (gameId: string) => `/play/games/${id(gameId)}`,
+    myGames: "/play/me/games",
+    gameAction: (gameId: string, action: "publish" | "pause" | "close" | "cancel" | "join" | "leave" | "returns") =>
+      `/play/games/${id(gameId)}/${action}`,
+    participantAction: (gameId: string, participantId: string, action: "approve" | "decline" | "remove" | "attendance") =>
+      `/play/games/${id(gameId)}/participants/${id(participantId)}/${action}`,
+    offerAction: (offerId: string, action: "accept" | "decline") => `/play/offers/${id(offerId)}/${action}`,
+    shareAction: (gameId: string, shareId: string, action: "proof" | "sent" | "received") =>
+      `/play/games/${id(gameId)}/shares/${id(shareId)}/${action}`,
+    returnAction: (returnId: string, action: "complete" | "decline") => `/play/returns/${id(returnId)}/${action}`,
+    // Staff: returns of money players paid to the venue.
+    staffReturns: (businessId: string) => `/businesses/${id(businessId)}/play/returns`,
+    staffReturnAction: (businessId: string, returnId: string, action: "refund" | "decline") =>
+      `/businesses/${id(businessId)}/play/returns/${id(returnId)}/${action}`,
+  },
   // What the business pays Venora. Separate from guests' rental payments.
   billing: {
     invoices: (businessId: string) => `/businesses/${id(businessId)}/invoices`,

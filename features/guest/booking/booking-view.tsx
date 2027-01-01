@@ -99,6 +99,24 @@ function Booking({ token, booking }: { token: string; booking: GuestBooking }) {
 
       {SPLITTABLE.has(booking.state) && !canceled && <SplitCost token={token} />}
 
+      {CANCELABLE.has(booking.state) && secondsToStart > 0 && !canceled && (
+        <section aria-labelledby="play-title" className="grid gap-2 rounded-xl border bg-background p-4">
+          <h2 id="play-title" className="text-lg font-semibold">
+            Need more players?
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Open this booking as a public game on Venora Play. Players ask to join and pay their share; the venue keeps one
+            booking. You need a free Venora account.
+          </p>
+          <Link
+            href={`/play/games/new?booking=${encodeURIComponent(token)}`}
+            className={buttonVariants({ variant: "outline", className: "justify-self-start" })}
+          >
+            Start a public game
+          </Link>
+        </section>
+      )}
+
       {booking.items.length > 0 && (
         <section aria-labelledby="items-title" className="grid gap-2 rounded-xl border bg-background p-4">
           <h2 id="items-title" className="text-lg font-semibold">

@@ -17,12 +17,15 @@ import { Button } from "@/components/ui/button"
 import { RequirePermission } from "@/features/workspace/access-gate"
 import { useWorkspace } from "@/features/workspace/workspace-context"
 import { useDecideRefund, useFinishRefund } from "@/hooks/mutation/operations/use-release-two-actions"
+import { useStaffPlayReturnAction } from "@/hooks/mutation/play/use-play-mutations"
 import { useRefunds } from "@/hooks/queries/operations/use-payments"
+import { useStaffPlayReturns } from "@/hooks/queries/play/use-play"
 import { formErrors } from "@/lib/form-errors"
 import { formatDateTime, formatPeso } from "@/lib/format"
-import { REFUND_STATE, labelFor } from "@/lib/labels"
+import { REFUND_STATE, RETURN_STATUS, labelFor } from "@/lib/labels"
 import type { Membership } from "@/services/account/account.service"
 import type { Refund } from "@/services/operations/payment.service"
+import type { StaffPlayReturn } from "@/services/play/play.service"
 
 export function RefundsScreen() {
   return (
@@ -213,7 +216,170 @@ function RefundsView({ business, work }: { business: Membership; work: WorkBranc
         }
       />
       {pending?.kind === "pay" && <PayoutDialog businessId={business.businessId} refund={pending.refund} onClose={close} />}
+
+      <PlayReturns businessId={business.businessId} work={work} />
     </div>
+  )
+}
+
+type ReturnPending = { kind: "refund" | "decline"; item: StaffPlayReturn } | null
+
+/**
+ * Venora Play players who paid their share to the venue and asked for it back, for example after the game was
+ * canceled. "Open a refund" turns one into a refund of that payment, which then waits above like any other; the
+ * request closes when the payout is recorded. Money paid to an organizer never reaches this list.
+ */
+function PlayReturns({ businessId, work }: { businessId: string; work: WorkBranch }) {
+  const returns = useStaffPlayReturns(businessId)
+  const act = useStaffPlayReturnAction(businessId)
+  const [pending, setPending] = useState<ReturnPending>(null)
+  const close = () => {
+    setPending(null)
+    act.reset()
+  }
+  const tz = work.branch.timeZone
+  return (
+    <section aria-labelledby="play-returns-title" className="grid gap-3">
+      <h2 id="play-returns-title" className="text-lg font-semibold">
+        Venora Play payments asked back
+      </h2>
+      <QueryState query={returns} label="payments asked back">
+        {(all) => {
+          const list = all.filter((item) => item.branchId === work.branch.id)
+          return list.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No player has asked for a payment back.</p>
+          ) : (
+            <DataTable caption="Venora Play payments asked back">
+              <thead>
+                <tr>
+                  <th scope="col">Player</th>
+                  <th scope="col" className="text-right">Amount</th>
+                  <th scope="col">Reason</th>
+                  <th scope="col">Status</th>
+                  <th scope="col"><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((item) => {
+                  const label = labelFor(RETURN_STATUS, item.status)
+                  return (
+                    <tr key={item.id}>
+                      <th scope="row">
+                        {item.payerName}
+                        <span className="block text-sm font-normal text-muted-foreground">
+                          {formatDateTime(item.requestedAt, tz)}
+                        </span>
+                        <Link
+                          href={`/reservations/${item.reservationId}`}
+                          className="block text-sm font-normal underline underline-offset-4"
+                        >
+                          Booking {item.reference}
+                        </Link>
+                      </th>
+                      <td data-label="Amount" className="text-right tabular-nums">{formatPeso(item.amount)}</td>
+                      <td data-label="Reason">{item.reason}</td>
+                      <td data-label="Status">
+                        <StatusBadge tone={label.tone}>{label.label}</StatusBadge>
+                        {item.note && <span className="block text-sm text-muted-foreground">Note: {item.note}</span>}
+                      </td>
+                      <td data-label="Actions">
+                        {item.status === "requested" && (
+                          <div className="flex flex-wrap gap-2">
+                            <Button type="button" size="sm" onClick={() => setPending({ kind: "refund", item })}>
+                              Open a refund<span className="sr-only"> for {item.payerName}</span>
+                            </Button>
+                            <Button type="button" size="sm" variant="outline" onClick={() => setPending({ kind: "decline", item })}>
+                              Decline<span className="sr-only"> {item.payerName}</span>
+                            </Button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </DataTable>
+          )
+        }}
+      </QueryState>
+      <ReasonModal
+        open={pending?.kind === "decline"}
+        onClose={close}
+        title="Keep this payment?"
+        description="The player is told your note. Nothing is refunded."
+        label="Note to the player"
+        confirmLabel="Decline the return"
+        destructive
+        pending={act.isPending}
+        error={act.error}
+        onConfirm={(note) =>
+          pending &&
+          act.mutate(
+            { returnId: pending.item.id, action: "decline", note },
+            {
+              onSuccess: () => {
+                toast.success("Return declined.")
+                close()
+              },
+            }
+          )
+        }
+      />
+      {pending?.kind === "refund" && <OpenPlayRefund businessId={businessId} item={pending.item} onClose={close} />}
+    </section>
+  )
+}
+
+function OpenPlayRefund({ businessId, item, onClose }: { businessId: string; item: StaffPlayReturn; onClose: () => void }) {
+  const act = useStaffPlayReturnAction(businessId)
+  const requestKey = useRef(crypto.randomUUID())
+  const errors = formErrors(act.error)
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const recipientRef = String(new FormData(event.currentTarget).get("recipientRef") ?? "").trim()
+    act.mutate(
+      { returnId: item.id, action: "refund", recipientRef: recipientRef || undefined, requestKey: requestKey.current },
+      {
+        onSuccess: () => {
+          toast.success(`Refund of ${formatPeso(item.amount)} opened. Approve it in the list above.`)
+          onClose()
+        },
+      }
+    )
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={`Refund ${formatPeso(item.amount)} to ${item.payerName}`}
+      description="This opens a refund of the player's payment. A manager approves it and the desk records the payout, as with any refund."
+    >
+      <form method="post" onSubmit={submit} className="grid gap-4">
+        <TextField
+          label="Send to (optional)"
+          name="recipientRef"
+          maxLength={100}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          hint="The GCash or Maya number or bank account to send it to, if not the one they paid from."
+          error={errors.fields.recipientRef}
+          data-autofocus
+        />
+        <FormAlert message={errors.message} />
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={act.isPending}>
+            Open a refund
+          </Button>
+        </div>
+      </form>
+    </Modal>
   )
 }
 
