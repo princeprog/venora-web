@@ -33,7 +33,7 @@ export function BranchCheckboxes({
             type="checkbox"
             name="branchIds"
             value={branch.id}
-            className="size-4 accent-primary"
+            className="size-4"
             checked={selected.includes(branch.id)}
             onChange={(event) =>
               onChange(event.target.checked ? [...selected, branch.id] : selected.filter((id) => id !== branch.id))

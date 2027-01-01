@@ -41,6 +41,62 @@ export const API_ENDPOINTS = {
     roles: (businessId: string) => `/businesses/${id(businessId)}/roles`,
     role: (businessId: string, roleId: string) => `/businesses/${id(businessId)}/roles/${id(roleId)}`,
     staffInvites: (businessId: string) => `/businesses/${id(businessId)}/staff/invites`,
+    branch: (businessId: string, branchId: string) => `/businesses/${id(businessId)}/branches/${id(branchId)}`,
+    branchStatus: (businessId: string, branchId: string) =>
+      `/businesses/${id(businessId)}/branches/${id(branchId)}/status`,
+  },
+  venue: {
+    setup: (businessId: string) => `/businesses/${id(businessId)}/setup`,
+    publish: (businessId: string) => `/businesses/${id(businessId)}/publish`,
+    testBooking: (businessId: string) => `/businesses/${id(businessId)}/setup/test-booking`,
+    categories: (businessId: string) => `/businesses/${id(businessId)}/space-categories`,
+    amenities: (businessId: string) => `/businesses/${id(businessId)}/amenities`,
+    spaces: (businessId: string) => `/businesses/${id(businessId)}/spaces`,
+    space: (businessId: string, spaceId: string) => `/businesses/${id(businessId)}/spaces/${id(spaceId)}`,
+    spaceStatus: (businessId: string, spaceId: string) => `/businesses/${id(businessId)}/spaces/${id(spaceId)}/status`,
+    spacePublish: (businessId: string, spaceId: string) => `/businesses/${id(businessId)}/spaces/${id(spaceId)}/publish`,
+    spaceImages: (businessId: string, spaceId: string) => `/businesses/${id(businessId)}/spaces/${id(spaceId)}/images`,
+    spaceImageOrder: (businessId: string, spaceId: string) =>
+      `/businesses/${id(businessId)}/spaces/${id(spaceId)}/images/order`,
+    spaceImage: (businessId: string, spaceId: string, imageId: string) =>
+      `/businesses/${id(businessId)}/spaces/${id(spaceId)}/images/${id(imageId)}`,
+    resources: (businessId: string, branchId: string) => `/businesses/${id(businessId)}/branches/${id(branchId)}/resources`,
+    resource: (businessId: string, resourceId: string) => `/businesses/${id(businessId)}/resources/${id(resourceId)}`,
+    branchHours: (businessId: string, branchId: string) => `/businesses/${id(businessId)}/branches/${id(branchId)}/hours`,
+    spaceHours: (businessId: string, spaceId: string) => `/businesses/${id(businessId)}/spaces/${id(spaceId)}/hours`,
+    exceptions: (businessId: string, branchId: string) =>
+      `/businesses/${id(businessId)}/branches/${id(branchId)}/exceptions`,
+    deactivateException: (businessId: string, exceptionId: string) =>
+      `/businesses/${id(businessId)}/calendar-exceptions/${id(exceptionId)}/deactivate`,
+    policies: (businessId: string, spaceId: string) => `/businesses/${id(businessId)}/spaces/${id(spaceId)}/policies`,
+    pricingRules: (businessId: string, spaceId: string) =>
+      `/businesses/${id(businessId)}/spaces/${id(spaceId)}/pricing-rules`,
+    endPricingRule: (businessId: string, ruleId: string) => `/businesses/${id(businessId)}/pricing-rules/${id(ruleId)}/end`,
+    price: (businessId: string, spaceId: string) => `/businesses/${id(businessId)}/spaces/${id(spaceId)}/price`,
+    extras: (businessId: string, branchId: string) => `/businesses/${id(businessId)}/branches/${id(branchId)}/extras`,
+    extra: (businessId: string, extraId: string) => `/businesses/${id(businessId)}/extras/${id(extraId)}`,
+    extraStatus: (businessId: string, extraId: string) => `/businesses/${id(businessId)}/extras/${id(extraId)}/status`,
+    blocks: (businessId: string) => `/businesses/${id(businessId)}/blocks`,
+    cancelBlock: (businessId: string, blockId: string) => `/businesses/${id(businessId)}/blocks/${id(blockId)}/cancel`,
+  },
+  publicVenue: {
+    page: (slug: string) => `/venues/${id(slug)}`,
+  },
+  // Guest booking: no account. The link token in checkout and booking URLs is the guest's key to one booking.
+  guest: {
+    availability: (spaceId: string) => `/spaces/${id(spaceId)}/availability`,
+    quotes: "/quotes",
+    contactChecks: "/contact-checks",
+    verifyContactCheck: (checkId: string) => `/contact-checks/${id(checkId)}/verify`,
+    holds: "/holds",
+    checkout: (token: string) => `/checkout/${id(token)}`,
+    proofs: (token: string) => `/checkout/${id(token)}/proofs`,
+    booking: (token: string) => `/booking-links/${id(token)}`,
+    bookingMoney: (token: string) => `/booking-links/${id(token)}/payments`,
+    cancelCode: (token: string) => `/booking-links/${id(token)}/cancel-code`,
+    cancel: (token: string) => `/booking-links/${id(token)}/cancel`,
+    recover: "/booking-links/recover",
+    recovered: (checkId: string) => `/booking-links/recover/${id(checkId)}`,
   },
   admin: {
     users: "/admin/users",

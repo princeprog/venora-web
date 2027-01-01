@@ -1,0 +1,8 @@
+// Guest data is keyed by the public space or the booking's link token, never by an account.
+export const guestKeys = {
+  all: ["guest"] as const,
+  availability: (spaceId: string, date: string, durationMin: number) =>
+    [...guestKeys.all, "availability", spaceId, date, durationMin] as const,
+  booking: (token: string) => [...guestKeys.all, "booking", token] as const,
+  money: (token: string) => [...guestKeys.all, "booking", token, "money"] as const,
+}

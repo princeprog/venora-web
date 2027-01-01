@@ -144,7 +144,7 @@ function RoleForm({ businessId, role, onDone }: { businessId: string; role: Role
             <label key={p.code} className="flex items-start gap-2 text-sm">
               <input
                 type="checkbox"
-                className="mt-0.5 size-4 accent-primary"
+                className="mt-0.5 size-4"
                 checked={permissions.includes(p.code)}
                 onChange={(event) =>
                   setPermissions(

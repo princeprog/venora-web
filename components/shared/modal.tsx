@@ -10,6 +10,8 @@ type ModalProps = {
   onClose: () => void
   title: string
   description?: ReactNode
+  /** "wide" suits forms laid out in two columns. */
+  size?: "default" | "wide"
   children: ReactNode
 }
 
@@ -21,7 +23,7 @@ type ModalProps = {
  *
  * The page behind is inert, so content inside must not rely on popups portaled to <body>; use NativeSelect.
  */
-export function Modal({ open, onClose, title, description, children }: ModalProps) {
+export function Modal({ open, onClose, title, description, size = "default", children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const descriptionId = useId()
@@ -40,7 +42,9 @@ export function Modal({ open, onClose, title, description, children }: ModalProp
   return (
     <dialog
       ref={ref}
-      className="modal m-auto w-[min(32rem,calc(100%-2rem))] rounded-xl border bg-background p-0 text-foreground shadow-lg"
+      className={`modal m-auto rounded-xl border bg-background p-0 text-foreground shadow-lg ${
+        size === "wide" ? "w-[min(44rem,calc(100%-2rem))]" : "w-[min(32rem,calc(100%-2rem))]"
+      }`}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onClose={onClose}

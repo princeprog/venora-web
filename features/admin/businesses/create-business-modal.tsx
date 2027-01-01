@@ -10,17 +10,11 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { useCreateBusiness } from "@/hooks/mutation/admin/use-create-business"
 import { usePlans } from "@/hooks/queries/business/use-plans"
+import { VENUE_TYPES } from "@/lib/labels"
 import { focusFirstInvalid, formErrors } from "@/lib/form-errors"
 import { formatPeso } from "@/lib/format"
 import type { Business } from "@/services/business/business.service"
 import type { DemoRequest } from "@/services/demo-request/demo-request.service"
-
-export const VENUE_TYPES = [
-  { value: "basketball", label: "Basketball courts" },
-  { value: "badminton", label: "Badminton courts" },
-  { value: "pickleball", label: "Pickleball courts" },
-  { value: "multi_sport", label: "Multi-sport venue" },
-]
 
 /** Lowercase words joined by hyphens, as the public booking address uses. */
 function slugify(name: string) {

@@ -1,14 +1,8 @@
-import { expect, test, type Browser, type Page } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 
 import { apiPost } from "./support/api"
 import { PLATFORM_ADMIN, signIn, uniqueEmail, PASSWORD } from "./support/accounts"
-
-/** A separate browser for each person, as on their own phone or computer. */
-async function personPage(browser: Browser) {
-  const { baseURL } = test.info().project.use
-  const context = await browser.newContext({ baseURL, timezoneId: "Asia/Manila", locale: "en-PH" })
-  return context.newPage()
-}
+import { personPage } from "./support/people"
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
@@ -91,7 +85,7 @@ test("a demo request becomes a business whose owner and staff join only after ap
   await owner.getByRole("link", { name: "Open Venora Business" }).click()
   await expect(owner.getByRole("heading", { name: venue })).toBeVisible()
 
-  // Branch setup has its own screens in the next milestone; create one through the API for now.
+  // The branch screens are covered in setup.spec.ts; make one through the API here.
   const memberships = await (await owner.request.get("/api/v1/me/memberships")).json()
   const businessId = memberships[0].businessId as string
   await apiPost(owner, `/businesses/${businessId}/branches`, {

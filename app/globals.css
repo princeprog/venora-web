@@ -125,6 +125,36 @@
 }
 body {
   @apply bg-background text-foreground;
+  /* Native checkboxes and radios in the brand blue. */
+  accent-color: var(--primary);
+}
+/* Browsers without accent-color draw the native checkbox in the brand colors instead. */
+@supports not (accent-color: auto) {
+  input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 1px solid var(--input);
+    border-radius: 4px;
+    background: var(--background);
+  }
+  input[type="checkbox"]:checked {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+  input[type="checkbox"]:checked::before {
+    content: "";
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    background: var(--primary-foreground);
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  }
+  input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 }
 
@@ -204,4 +234,9 @@ body {
       color: var(--muted-foreground);
     }
   }
+}
+
+/* Keep a focused field clear of the booking bar stuck to the bottom of the screen. */
+:root:has([data-booking-bar]) {
+  scroll-padding-bottom: 8rem;
 }

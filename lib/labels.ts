@@ -61,3 +61,47 @@ export const INVITATION_EVENT: Record<string, string> = {
   revoked: "Cancelled",
   expired: "Expired",
 }
+
+export const VENUE_TYPES = [
+  { value: "basketball", label: "Basketball courts" },
+  { value: "badminton", label: "Badminton courts" },
+  { value: "pickleball", label: "Pickleball courts" },
+  { value: "multi_sport", label: "Multi-sport venue" },
+]
+
+export const SPACE_STATUS: Record<string, Label> = {
+  active: { label: "Active", tone: "success" },
+  inactive: { label: "Inactive", tone: "warning" },
+  archived: { label: "Archived", tone: "neutral" },
+}
+
+export const RESOURCE_KIND: Record<string, string> = {
+  section: "Court section",
+  equipment: "Equipment",
+  staff: "Staff",
+}
+
+export const EXTRA_KIND: Record<string, string> = {
+  rental: "Rental",
+  consumable: "Item for sale",
+  service: "Service",
+}
+
+/** Booking status for guests and staff, always shown as text as well as color. */
+export const RESERVATION_STATUS: Record<string, Label> = {
+  held: { label: "Waiting for deposit", tone: "warning" },
+  under_review: { label: "Payment being checked", tone: "info" },
+  confirmed: { label: "Confirmed", tone: "success" },
+  checked_in: { label: "Checked in", tone: "success" },
+  completed: { label: "Completed", tone: "neutral" },
+  expired: { label: "Expired", tone: "neutral" },
+  canceled: { label: "Canceled", tone: "neutral" },
+  no_show: { label: "No-show", tone: "danger" },
+}
+
+export const PAYMENT_METHOD: Record<string, string> = {
+  cash: "Cash",
+  gcash: "GCash",
+  maya: "Maya",
+  bank_transfer: "Bank transfer",
+}

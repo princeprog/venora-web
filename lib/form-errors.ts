@@ -20,3 +20,9 @@ export function formErrors(error: unknown): FormErrors {
 export function focusFirstInvalid(form: HTMLFormElement | null) {
   form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
 }
+
+/** A list the API adds to a conflict, such as `missing` (setup steps) or `references` (bookings in the way). */
+export function problemList(error: unknown, key: string): string[] {
+  const value = isApiError(error) ? error.problem?.[key] : undefined
+  return Array.isArray(value) ? value.map(String) : []
+}

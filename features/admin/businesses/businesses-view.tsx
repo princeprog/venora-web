@@ -22,7 +22,8 @@ import { formErrors } from "@/lib/form-errors"
 import { BILLING_TIME_ZONE, formatDate, formatDateTime } from "@/lib/format"
 import { BUSINESS_STATE, DEMO_REQUEST_STATUS, labelFor } from "@/lib/labels"
 import type { DemoRequest } from "@/services/demo-request/demo-request.service"
-import { CreateBusinessModal, VENUE_TYPES } from "./create-business-modal"
+import { VENUE_TYPES } from "@/lib/labels"
+import { CreateBusinessModal } from "./create-business-modal"
 
 export function BusinessesView() {
   const router = useRouter()
@@ -149,7 +150,7 @@ function DemoRequestList({ onConvert }: { onConvert: (request: DemoRequest) => v
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
-          className="size-4 accent-primary"
+          className="size-4"
           checked={includeClosed}
           onChange={(event) => setIncludeClosed(event.target.checked)}
         />

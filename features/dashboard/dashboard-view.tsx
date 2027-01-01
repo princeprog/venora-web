@@ -3,6 +3,7 @@
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { useWorkspace } from "@/features/workspace/workspace-context"
 import { AdminOverview } from "./admin-overview"
+import { SetupCard } from "./setup-card"
 import { SubscriptionSummary } from "./subscription-summary"
 
 export function DashboardView() {
@@ -33,6 +34,7 @@ export function DashboardView() {
           {business.allBranches ? "" : ` at ${business.branches.map((b) => b.name).join(", ")}`}.
         </p>
       </div>
+      {business.permissions.includes("venue.manage") && <SetupCard businessId={business.businessId} />}
       {business.permissions.includes("billing.manage") && <SubscriptionSummary businessId={business.businessId} />}
     </div>
   )

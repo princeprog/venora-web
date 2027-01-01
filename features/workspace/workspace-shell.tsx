@@ -26,6 +26,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useSignOut } from "@/hooks/mutation/auth/use-sign-out"
 import { useMe } from "@/hooks/queries/account/use-me"
 import { useMemberships } from "@/hooks/queries/account/use-memberships"
+import { useTemporalReady } from "@/hooks/use-temporal-ready"
 import { NAVIGATION } from "./navigation"
 import { WorkspaceProvider, useWorkspace } from "./workspace-context"
 
@@ -35,12 +36,14 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const me = useMe()
   const memberships = useMemberships(Boolean(me.data))
+  // Venue screens read dates and opening hours through Temporal; browsers without it load a polyfill first.
+  const temporalReady = useTemporalReady()
 
   useEffect(() => {
     if (me.data === null) router.replace(`/login?next=${encodeURIComponent(pathname)}`)
   }, [me.data, pathname, router])
 
-  if (!me.data || !memberships.data) {
+  if (!me.data || !memberships.data || !temporalReady) {
     return (
       <div className="grid min-h-dvh place-items-center" role="status">
         <Spinner aria-hidden="true" />

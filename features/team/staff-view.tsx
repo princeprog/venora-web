@@ -99,7 +99,7 @@ function StaffInvitations({ businessId, branchNames }: { businessId: string; bra
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
-            className="size-4 accent-primary"
+            className="size-4"
             checked={showClosed}
             onChange={(event) => setShowClosed(event.target.checked)}
           />

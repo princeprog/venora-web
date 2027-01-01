@@ -30,7 +30,7 @@ import { BUSINESS_STATE, labelFor } from "@/lib/labels"
 import type { Business } from "@/services/business/business.service"
 import type { IssuedInvitation } from "@/services/invitation/invitation.service"
 import type { SupportCase } from "@/services/support/support.service"
-import { VENUE_TYPES } from "./create-business-modal"
+import { VENUE_TYPES } from "@/lib/labels"
 
 export function BusinessDetailView({ businessId }: { businessId: string }) {
   const business = useAdminBusiness(businessId)
