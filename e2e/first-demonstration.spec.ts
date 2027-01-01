@@ -1,10 +1,11 @@
-import { devices, expect, test } from "@playwright/test"
+import { devices } from "@playwright/test"
 
 import { PLATFORM_ADMIN, signIn, uniqueEmail } from "./support/accounts"
 import { manilaDay, manilaHour } from "./support/dates"
 import { latestCode } from "./support/messages"
 import { personPage } from "./support/people"
 import { publishedVenue } from "./support/venue"
+import { expect, test } from "./support/test"
 
 // A 1 by 1 pixel PNG, enough for the API's image check on payment proofs.
 const RECEIPT = Buffer.from(

@@ -425,7 +425,7 @@ function Flow({ slug, spaces, first }: { slug: string; spaces: BookableSpace[]; 
       </BookingBar>
 
       <p className="text-sm">
-        <Link href={`/b/${encodeURIComponent(slug)}`} className="text-muted-foreground underline-offset-4 hover:underline">
+        <Link href={`/b/${encodeURIComponent(slug)}`} className="text-muted-foreground underline underline-offset-4 hover:decoration-2">
           Back to the venue
         </Link>
       </p>

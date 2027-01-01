@@ -38,7 +38,7 @@ export function BusinessDetailView({ businessId }: { businessId: string }) {
   const business = useAdminBusiness(businessId)
   return (
     <div className="mx-auto grid max-w-6xl gap-6">
-      <Link href="/admin/businesses" className="text-sm text-primary underline-offset-4 hover:underline">
+      <Link href="/admin/businesses" className="text-sm text-primary underline underline-offset-4 hover:decoration-2">
         All businesses
       </Link>
       <QueryState query={business} label="the business">

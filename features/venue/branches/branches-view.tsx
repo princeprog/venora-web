@@ -93,7 +93,7 @@ function BranchesView({ business }: { business: Membership }) {
                 {list.map((branch) => (
                   <tr key={branch.id}>
                     <th scope="row">
-                      <Link href={`/branches/${branch.id}`} className="text-primary underline-offset-4 hover:underline">
+                      <Link href={`/branches/${branch.id}`} className="text-primary underline underline-offset-4 hover:decoration-2">
                         {branch.name}
                       </Link>
                       {branch.phone && <div className="font-normal text-muted-foreground">{branch.phone}</div>}

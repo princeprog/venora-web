@@ -1,7 +1,6 @@
-import { expect, test } from "@playwright/test"
-
 import { manilaDay } from "./support/dates"
 import { ownerWithBusiness } from "./support/people"
+import { expect, test } from "./support/test"
 
 // A 1 by 1 pixel PNG, enough for the API's image check.
 const PHOTO = Buffer.from(

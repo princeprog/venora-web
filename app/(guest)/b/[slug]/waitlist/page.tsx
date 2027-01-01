@@ -28,7 +28,7 @@ export default async function JoinWaitlistPage({ params, searchParams }: Props) 
     <main className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-6">
       <header className="grid gap-1">
         <p className="text-sm text-muted-foreground">
-          <Link href={`/b/${encodeURIComponent(venue.slug)}`} className="underline-offset-4 hover:underline">
+          <Link href={`/b/${encodeURIComponent(venue.slug)}`} className="underline underline-offset-4 hover:decoration-2">
             {venue.name}
           </Link>
         </p>

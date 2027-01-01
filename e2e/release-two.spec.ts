@@ -1,11 +1,10 @@
-import { expect, test } from "@playwright/test"
-
 import { PLATFORM_ADMIN, signIn, uniqueEmail } from "./support/accounts"
 import { apiPost } from "./support/api"
 import { manilaDay } from "./support/dates"
 import { latestCode, latestLink } from "./support/messages"
 import { personPage } from "./support/people"
 import { publishedVenue } from "./support/venue"
+import { expect, test } from "./support/test"
 
 type Booked = { reservationId: string; reference: string }
 

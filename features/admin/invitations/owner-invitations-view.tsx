@@ -51,7 +51,7 @@ export function OwnerInvitationsView() {
                 render: (invitation) => (
                   <Link
                     href={`/admin/businesses/${invitation.businessId}`}
-                    className="text-primary underline-offset-4 hover:underline"
+                    className="text-primary underline underline-offset-4 hover:decoration-2"
                   >
                     {names.get(invitation.businessId) ?? "Open business"}
                   </Link>

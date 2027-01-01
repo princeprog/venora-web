@@ -39,7 +39,7 @@ function BranchDetailView({ business, branchId }: { business: Membership; branch
                 <EmptyTitle>Branch not found</EmptyTitle>
                 <EmptyDescription>
                   It may belong to another business, or your role does not include it.{" "}
-                  <Link href="/branches" className="text-primary underline-offset-4 hover:underline">
+                  <Link href="/branches" className="text-primary underline underline-offset-4 hover:decoration-2">
                     See all branches
                   </Link>
                 </EmptyDescription>
@@ -58,7 +58,7 @@ function BranchDetail({ businessId, branch }: { businessId: string; branch: Bran
   return (
     <div className="mx-auto grid max-w-5xl gap-8">
       <div className="grid gap-2">
-        <Link href="/branches" className="text-sm text-primary underline-offset-4 hover:underline">
+        <Link href="/branches" className="text-sm text-primary underline underline-offset-4 hover:decoration-2">
           All branches
         </Link>
         <PageHeader
@@ -79,7 +79,7 @@ function BranchDetail({ businessId, branch }: { businessId: string; branch: Bran
       <ResourcesSection businessId={businessId} branch={branch} />
       <p className="text-sm text-muted-foreground">
         Courts and rooms at this branch are on{" "}
-        <Link href="/spaces" className="text-primary underline-offset-4 hover:underline">
+        <Link href="/spaces" className="text-primary underline underline-offset-4 hover:decoration-2">
           Spaces
         </Link>
         .

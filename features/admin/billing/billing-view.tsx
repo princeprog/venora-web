@@ -76,7 +76,7 @@ function QueueCard({ item }: { item: QueueItem }) {
         <dd>{formatDateTime(p.submittedAt, BILLING_TIME_ZONE)}</dd>
         <dt className="text-muted-foreground">Business</dt>
         <dd>
-          <Link href={`/admin/businesses/${item.businessId}`} className="underline-offset-4 hover:underline">
+          <Link href={`/admin/businesses/${item.businessId}`} className="underline underline-offset-4 hover:decoration-2">
             {item.businessName}
           </Link>
         </dd>
@@ -171,7 +171,7 @@ function InvoiceList() {
                     <tr key={invoice.id}>
                       <th scope="row" className="font-mono">{invoice.number}</th>
                       <td data-label="Business">
-                        <Link href={`/admin/businesses/${invoice.businessId}`} className="underline-offset-4 hover:underline">
+                        <Link href={`/admin/businesses/${invoice.businessId}`} className="underline underline-offset-4 hover:decoration-2">
                           {invoice.businessName}
                         </Link>
                       </td>

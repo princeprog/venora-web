@@ -89,7 +89,7 @@ function ReservationsView({ business, work }: { business: Membership; work: Work
                 {list.map((r) => (
                   <tr key={r.id}>
                     <th scope="row">
-                      <Link href={`/reservations/${r.id}`} className="font-mono underline-offset-4 hover:underline">
+                      <Link href={`/reservations/${r.id}`} className="font-mono underline underline-offset-4 hover:decoration-2">
                         {r.reference}
                       </Link>
                     </th>

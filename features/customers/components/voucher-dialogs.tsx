@@ -301,7 +301,7 @@ export function EditVoucherDialog({ businessId, voucher, onClose }: { businessId
                         <tr key={r.id}>
                           <th scope="row">{r.customerName ?? "Guest"}</th>
                           <td data-label="Booking">
-                            <Link href={`/reservations/${r.reservationId}`} className="underline-offset-4 hover:underline">
+                            <Link href={`/reservations/${r.reservationId}`} className="underline underline-offset-4 hover:decoration-2">
                               Open booking
                             </Link>
                           </td>

@@ -53,13 +53,13 @@ export function VenueView({ venue }: { venue: VenuePage }) {
       {(phone || email) && (
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {phone && (
-            <a href={`tel:${phone.replaceAll(" ", "")}`} className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
+            <a href={`tel:${phone.replaceAll(" ", "")}`} className="inline-flex items-center gap-1.5 underline underline-offset-4 hover:decoration-2">
               <PhoneIcon aria-hidden="true" className="size-4" />
               {phone}
             </a>
           )}
           {email && (
-            <a href={`mailto:${email}`} className="underline-offset-4 hover:underline">
+            <a href={`mailto:${email}`} className="underline underline-offset-4 hover:decoration-2">
               {email}
             </a>
           )}

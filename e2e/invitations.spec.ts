@@ -1,8 +1,9 @@
-import { expect, test, type Page } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 import { apiPost } from "./support/api"
 import { PLATFORM_ADMIN, signIn, uniqueEmail, PASSWORD } from "./support/accounts"
 import { personPage } from "./support/people"
+import { expect, test } from "./support/test"
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 

@@ -55,7 +55,7 @@ function SpacesView({ business }: { business: Membership }) {
       {branches.data && activeBranches.length === 0 && (
         <p className="text-sm text-muted-foreground">
           Add a branch first on{" "}
-          <Link href="/branches" className="text-primary underline-offset-4 hover:underline">
+          <Link href="/branches" className="text-primary underline underline-offset-4 hover:decoration-2">
             Branches
           </Link>
           .
@@ -95,7 +95,7 @@ function SpacesView({ business }: { business: Membership }) {
                   return (
                     <tr key={space.id}>
                       <th scope="row">
-                        <Link href={`/spaces/${space.id}`} className="text-primary underline-offset-4 hover:underline">
+                        <Link href={`/spaces/${space.id}`} className="text-primary underline underline-offset-4 hover:decoration-2">
                           {space.name}
                         </Link>
                       </th>

@@ -197,7 +197,7 @@ export function OutstandingTables({ businessId, params }: { businessId: string; 
                 {r.balances.map((row) => (
                   <tr key={row.reservationId}>
                     <th scope="row">
-                      <Link href={`/reservations/${row.reservationId}`} className="font-mono underline-offset-4 hover:underline">
+                      <Link href={`/reservations/${row.reservationId}`} className="font-mono underline underline-offset-4 hover:decoration-2">
                         {row.reference}
                       </Link>
                     </th>
@@ -233,7 +233,7 @@ export function OutstandingTables({ businessId, params }: { businessId: string; 
                   return (
                     <tr key={row.refundId}>
                       <th scope="row">
-                        <Link href={`/reservations/${row.reservationId}`} className="font-mono underline-offset-4 hover:underline">
+                        <Link href={`/reservations/${row.reservationId}`} className="font-mono underline underline-offset-4 hover:decoration-2">
                           {row.reference}
                         </Link>
                       </th>

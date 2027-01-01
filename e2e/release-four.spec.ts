@@ -1,10 +1,11 @@
-import { expect, test, type Page } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 import { PASSWORD, register, uniqueEmail } from "./support/accounts"
 import { apiPost, apiSend } from "./support/api"
 import { manilaDay } from "./support/dates"
 import { personPage } from "./support/people"
 import { publishedVenue } from "./support/venue"
+import { expect, test } from "./support/test"
 
 // A 1 by 1 pixel PNG, enough for the API's image check on payment proofs.
 const RECEIPT = Buffer.from(

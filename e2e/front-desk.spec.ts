@@ -1,7 +1,6 @@
-import { expect, test } from "@playwright/test"
-
 import { manilaHour } from "./support/dates"
 import { publishedVenue } from "./support/venue"
+import { expect, test } from "./support/test"
 
 /**
  * A walk-in through the calendar's "New booking": the desk quotes and books in one step, records the guest's GCash

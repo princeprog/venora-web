@@ -87,7 +87,7 @@ function ReservationDetail({ business, reservation: r, timeZone }: { business: M
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <div className="grid gap-2">
-        <Link href="/calendar" className="inline-flex items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:underline">
+        <Link href="/calendar" className="inline-flex items-center gap-1 text-sm text-muted-foreground underline underline-offset-4 hover:decoration-2">
           <ChevronLeftIcon aria-hidden="true" className="size-4" />
           Calendar
         </Link>
@@ -195,7 +195,7 @@ function ReservationDetail({ business, reservation: r, timeZone }: { business: M
               <>
                 <dt className="text-muted-foreground">Mobile</dt>
                 <dd>
-                  <a href={`tel:${r.customer.phone}`} className="underline-offset-4 hover:underline">
+                  <a href={`tel:${r.customer.phone}`} className="underline underline-offset-4 hover:decoration-2">
                     {r.customer.phone}
                   </a>
                 </dd>

@@ -41,7 +41,7 @@ export function AdminOverview() {
             <Card className="h-full">
               <CardHeader>
                 <CardDescription>
-                  <Link href={item.href} className="text-primary underline-offset-4 hover:underline">
+                  <Link href={item.href} className="text-primary underline underline-offset-4 hover:decoration-2">
                     {item.title}
                   </Link>
                 </CardDescription>

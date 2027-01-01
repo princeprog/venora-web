@@ -91,7 +91,7 @@ function CustomersView({ business, q }: { business: Membership; q: string }) {
                   {rows.map((c) => (
                     <tr key={c.id}>
                       <th scope="row">
-                        <Link href={`/customers/${c.id}`} className="font-medium underline-offset-4 hover:underline">
+                        <Link href={`/customers/${c.id}`} className="font-medium underline underline-offset-4 hover:decoration-2">
                           {c.name}
                         </Link>
                       </th>

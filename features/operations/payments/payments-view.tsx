@@ -87,7 +87,7 @@ function AttemptCard({ businessId, attempt, timeZone }: { businessId: string; at
           <dd className="font-mono">{attempt.reference}</dd>
           <dt className="text-muted-foreground">Booking</dt>
           <dd>
-            <Link href={`/reservations/${attempt.reservationId}`} className="font-mono underline-offset-4 hover:underline">
+            <Link href={`/reservations/${attempt.reservationId}`} className="font-mono underline underline-offset-4 hover:decoration-2">
               {attempt.bookingReference}
             </Link>{" "}
             · {attempt.guestName}

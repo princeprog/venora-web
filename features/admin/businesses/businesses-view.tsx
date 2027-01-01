@@ -115,7 +115,7 @@ function BusinessList() {
                   return (
                     <tr key={business.id}>
                       <th scope="row">
-                        <Link href={`/admin/businesses/${business.id}`} className="text-primary underline-offset-4 hover:underline">
+                        <Link href={`/admin/businesses/${business.id}`} className="text-primary underline underline-offset-4 hover:decoration-2">
                           {business.name}
                         </Link>
                         <div className="font-normal text-muted-foreground">/b/{business.slug}</div>

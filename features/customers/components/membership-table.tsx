@@ -44,7 +44,7 @@ export function MembershipTable({
               <th scope="row">{m.name}</th>
               {showGuest && (
                 <td data-label="Guest">
-                  <Link href={`/customers/${m.customerId}`} className="underline-offset-4 hover:underline">
+                  <Link href={`/customers/${m.customerId}`} className="underline underline-offset-4 hover:decoration-2">
                     {m.customerName ?? "Guest"}
                   </Link>
                 </td>

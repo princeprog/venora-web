@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test"
-
 import { PLATFORM_ADMIN, register, signIn, signOut, uniqueEmail } from "./support/accounts"
+import { expect, test } from "./support/test"
 
 test("a new account signs in but has no business access until invited", async ({ page }) => {
   const email = uniqueEmail("ana")

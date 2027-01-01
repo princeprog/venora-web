@@ -43,7 +43,7 @@ export function SubscriptionSummary({ businessId }: { businessId: string }) {
       </CardHeader>
       <CardContent className="flex-row flex-wrap items-center justify-between gap-2 text-sm">
         <span>{nextDate(s)}</span>
-        <Link href="/subscription" className="text-primary underline-offset-4 hover:underline">
+        <Link href="/subscription" className="text-primary underline underline-offset-4 hover:decoration-2">
           Invoices and plan
         </Link>
       </CardContent>

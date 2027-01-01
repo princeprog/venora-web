@@ -152,7 +152,7 @@ function Booking({ token, booking }: { token: string; booking: GuestBooking }) {
       )}
 
       <p className="text-sm">
-        <Link href={`/b/${encodeURIComponent(booking.slug)}`} className="text-muted-foreground underline-offset-4 hover:underline">
+        <Link href={`/b/${encodeURIComponent(booking.slug)}`} className="text-muted-foreground underline underline-offset-4 hover:decoration-2">
           Book another time at {booking.businessName}
         </Link>
       </p>

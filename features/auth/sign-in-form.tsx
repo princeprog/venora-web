@@ -80,7 +80,7 @@ export function SignInForm({ next }: { next: string }) {
         </p>
         <p className="text-sm">
           New here?{" "}
-          <Link href={`/register?next=${encodeURIComponent(next)}`} className="font-medium text-primary underline-offset-4 hover:underline">
+          <Link href={`/register?next=${encodeURIComponent(next)}`} className="font-medium text-primary underline underline-offset-4 hover:decoration-2">
             Create an account
           </Link>
         </p>

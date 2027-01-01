@@ -92,7 +92,7 @@ function SpaceDetail({
   return (
     <div className="mx-auto grid max-w-5xl gap-8">
       <div className="grid gap-3">
-        <Link href="/spaces" className="text-sm text-primary underline-offset-4 hover:underline">
+        <Link href="/spaces" className="text-sm text-primary underline underline-offset-4 hover:decoration-2">
           All spaces
         </Link>
         <PageHeader
@@ -151,7 +151,7 @@ function SpaceDetail({
         </dl>
         <p className="text-sm text-muted-foreground">
           Set prices by day and time on{" "}
-          <Link href={`/pricing?space=${space.id}`} className="text-primary underline-offset-4 hover:underline">
+          <Link href={`/pricing?space=${space.id}`} className="text-primary underline underline-offset-4 hover:decoration-2">
             Pricing
           </Link>
           .

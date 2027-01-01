@@ -212,7 +212,7 @@ function DeskList({
           {items.map((item) => (
             <li key={item.booking.id} className="flex flex-wrap items-center justify-between gap-3 border-t pt-2 first:border-t-0 first:pt-0">
               <div className="grid gap-0.5 text-sm">
-                <Link href={`/reservations/${item.booking.id}`} className="font-medium underline-offset-4 hover:underline">
+                <Link href={`/reservations/${item.booking.id}`} className="font-medium underline underline-offset-4 hover:decoration-2">
                   {formatClock(item.booking.start)} {item.booking.guestName}
                 </Link>
                 <span className="flex flex-wrap items-center gap-2 text-muted-foreground">

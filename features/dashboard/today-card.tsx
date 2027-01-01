@@ -64,7 +64,7 @@ function TodayCollections({ businessId, branchId, today }: { businessId: string;
   return (
     <p className="text-sm">
       Verified today: <span className="font-semibold tabular-nums">{formatPeso(report.data.net)}</span>{" "}
-      <Link href={`/reports?report=collections&from=${today}&to=${today}&branch=${branchId}`} className="text-primary underline-offset-4 hover:underline">
+      <Link href={`/reports?report=collections&from=${today}&to=${today}&branch=${branchId}`} className="text-primary underline underline-offset-4 hover:decoration-2">
         See collections
       </Link>
     </p>

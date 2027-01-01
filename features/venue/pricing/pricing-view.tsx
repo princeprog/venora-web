@@ -111,7 +111,7 @@ function PricingView({
                 <EmptyTitle>No spaces to price</EmptyTitle>
                 <EmptyDescription>
                   Add a space on{" "}
-                  <Link href="/spaces" className="text-primary underline-offset-4 hover:underline">
+                  <Link href="/spaces" className="text-primary underline underline-offset-4 hover:decoration-2">
                     Spaces
                   </Link>{" "}
                   first.
@@ -147,7 +147,7 @@ function SpacePricing({ businessId, space, timeZone }: { businessId: string; spa
             </h2>
             <p className="text-sm text-muted-foreground">
               Base rate {formatPeso(space.baseHourly)} per hour.{" "}
-              <Link href={`/spaces/${space.id}`} className="text-primary underline-offset-4 hover:underline">
+              <Link href={`/spaces/${space.id}`} className="text-primary underline underline-offset-4 hover:decoration-2">
                 Change it on the space
               </Link>
             </p>

@@ -48,7 +48,7 @@ function CustomerView({ business, customerId }: { business: WorkspaceMembership;
   return (
     <div className="grid gap-6">
       <p className="text-sm">
-        <Link href="/customers" className="text-muted-foreground underline-offset-4 hover:underline">
+        <Link href="/customers" className="text-muted-foreground underline underline-offset-4 hover:decoration-2">
           Customers
         </Link>
       </p>
@@ -112,7 +112,7 @@ function CustomerView({ business, customerId }: { business: WorkspaceMembership;
                   <ul className="grid gap-1 text-sm">
                     {c.merged.map((m) => (
                       <li key={m.id}>
-                        <Link href={`/customers/${m.id}`} className="font-medium underline-offset-4 hover:underline">
+                        <Link href={`/customers/${m.id}`} className="font-medium underline underline-offset-4 hover:decoration-2">
                           {m.name}
                         </Link>{" "}
                         <span className="text-muted-foreground">
